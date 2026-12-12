@@ -312,6 +312,8 @@ function showTripsScreen() {
   scr.style.display = 'flex';
 
   const hay = hayPerfilLocal(), abierto = hay && perfilEstaActivo();
+  const legEl = $('legacy-access');
+  if (legEl) legEl.style.display = hay ? '' : 'none';
   $('trips-new-card').style.display   = hay ? 'none' : '';
   $('trips-check-card').style.display = (hay && !abierto) ? '' : 'none';
   $('trips-main-card').style.display  = abierto ? '' : 'none';
@@ -343,6 +345,8 @@ function _limpiarEstadoApp() {
   clearSession();
   user = null;
   draftDirty = false;
+  if (typeof skippedQuestions !== 'undefined') skippedQuestions.clear();
+  if (typeof setSurveyEditMode === 'function') setSurveyEditMode(false);
   schema = []; proscontras = []; respondentes = []; respuestas = []; ausencias = []; debate = []; lastRaw = '';
   resetAusencias();
   ['access-recovery-code','access-invite-url','access-next-organizer'].forEach(id => { const el = $(id); if (el) el.value = ''; });

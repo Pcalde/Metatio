@@ -43,6 +43,26 @@ function buildQuestionCard(q, idx) {
   title.style.marginBottom = '0';
   title.innerHTML = `<span class="num">${idx + 1}</span> <span class="q-label-text">${esc(q.label)}</span>`;
 
+  const rightHeader = div();
+  rightHeader.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-shrink:0';
+
+  if (q.tipo !== 'textarea') {
+    const btnSkip = document.createElement('button');
+    btnSkip.type = 'button';
+    btnSkip.className = 'btn-skip-q';
+    const isSkipped = typeof skippedQuestions !== 'undefined' && skippedQuestions.has(q.id);
+    btnSkip.setAttribute('aria-pressed', isSkipped ? 'true' : 'false');
+    btnSkip.title = 'Omitir esta pregunta (no se enviará respuesta)';
+    btnSkip.innerHTML = isSkipped
+      ? '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>Responder</span>'
+      : '<i class="fa-solid fa-forward-step" aria-hidden="true"></i> <span>Pasar</span>';
+    btnSkip.addEventListener('click', () => {
+      if (typeof toggleSkipQuestion === 'function') toggleSkipQuestion(q.id);
+    });
+    rightHeader.appendChild(btnSkip);
+    if (isSkipped) card.classList.add('is-skipped');
+  }
+
   const actions = div('card-q-actions');
   const btnEdit = document.createElement('button');
   btnEdit.type = 'button'; btnEdit.className = 'btn-icon-subtle'; btnEdit.title = 'Editar pregunta'; btnEdit.innerHTML = '<i class="fa-solid fa-pen" aria-hidden="true"></i>';
@@ -56,8 +76,19 @@ function buildQuestionCard(q, idx) {
   return b;
   };
   actions.append(mkMove('<i class="fa-solid fa-arrow-up" aria-hidden="true"></i>', 'Subir', -1), mkMove('<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>', 'Bajar', 1), btnEdit, btnDel);
-  header.append(title, actions);
+  rightHeader.appendChild(actions);
+  header.append(title, rightHeader);
   card.appendChild(header);
+
+  if (q.tipo !== 'textarea') {
+    const skipBar = div('q-skipped-bar');
+    skipBar.innerHTML = '<span><i class="fa-solid fa-forward-step" aria-hidden="true"></i> Has pasado de esta pregunta · No se enviará respuesta</span>' +
+      '<button type="button" class="btn-pc btn-unskip-q">Responder pregunta</button>';
+    skipBar.querySelector('.btn-unskip-q').addEventListener('click', () => {
+      if (typeof toggleSkipQuestion === 'function') toggleSkipQuestion(q.id, false);
+    });
+    card.appendChild(skipBar);
+  }
 
   if (q.tipo !== 'textarea' && q.config && q.config.descripcion) {
       const d = div('q-desc md-content'); 
@@ -309,10 +340,14 @@ function buildQuestionCard(q, idx) {
           questionId: q.id,
         });
         schema = schema.filter(x => x.id !== q.id);
+        if (typeof skippedQuestions !== 'undefined') skippedQuestions.delete(q.id);
         card.remove();
-        const domOrder = [...container.querySelectorAll(':scope > .card')].map(c => c.dataset.qid).join();
-        if (domOrder !== schema.map(q => q.id).join()) {
-          schema.forEach(q => { const c = cardFor(q.id); if (c) container.appendChild(c); });
+        const container = $('questions-container');
+        if (container) {
+          const domOrder = [...container.querySelectorAll(':scope > .card')].map(c => c.dataset.qid).join();
+          if (domOrder !== schema.map(q => q.id).join()) {
+            schema.forEach(q => { const c = cardFor(q.id); if (c) container.appendChild(c); });
+          }
         }
         renumberCards();
         // Si la pregunta eliminada era fuente de alguna condición, se limpia en
@@ -358,14 +393,34 @@ function renumberCards() {
   const secs = typeof seccionesDelEsquema === 'function' ? seccionesDelEsquema() : [];
   cards.forEach(c => {
     c.hidden = false;
+    const isVisibleCard = c.style.display !== 'none';
     const num = c.querySelector('.card-title .num');
-    if (num) num.textContent = ++n;
+    if (num && isVisibleCard) num.textContent = ++n;
     const secNum = c.querySelector('.sec-section-num');
     if (secNum) {
       const i = secs.findIndex(sec => sec.items.some(it => it.q.id === c.dataset.qid));
       if (i >= 0) secNum.textContent = String(i + 1).padStart(2, '0');
     }
   });
+}
+
+function toggleSkipQuestion(qid, forceSkip) {
+  if (typeof skippedQuestions === 'undefined') return;
+  const skip = forceSkip !== undefined ? !!forceSkip : !skippedQuestions.has(qid);
+  if (skip) skippedQuestions.add(qid);
+  else skippedQuestions.delete(qid);
+  const card = cardFor(qid);
+  if (card) {
+    card.classList.toggle('is-skipped', skip);
+    const btn = card.querySelector('.btn-skip-q');
+    if (btn) {
+      btn.setAttribute('aria-pressed', skip ? 'true' : 'false');
+      btn.innerHTML = skip
+        ? '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>Responder</span>'
+        : '<i class="fa-solid fa-forward-step" aria-hidden="true"></i> <span>Pasar</span>';
+    }
+  }
+  if (typeof triggerSave === 'function') triggerSave();
 }
 
 function renderAllQuestions() {
@@ -486,6 +541,15 @@ async function moverPregunta(qid, dir) {
   const gs=QuestionOrder.groups(schema), g=gs.find(g=>g.items.some(q=>q.id===qid));
   if(!g)return;
   const qs=g.items.filter(q=>!q.config?.esEncabezado), i=qs.findIndex(q=>q.id===qid), j=i+dir;
-  if(j>=0&&j<qs.length)openQuestionOrder(QuestionOrder.move(schema,qid,qs[j].id,dir>0));
+  if(j>=0&&j<qs.length){
+    const next=QuestionOrder.move(schema,qid,qs[j].id,dir>0);
+    const err=validatePresentationChange(next);
+    if(!err && canEditQuestionOrder()){
+      try{
+        if(await persistQuestionOrder(next)){showStatus('Orden actualizado','ok',2000);return;}
+      }catch(e){showStatus(e.message,'err');return;}
+    }
+    openQuestionOrder(next);
+  }
   else openQuestionOrder();
 }

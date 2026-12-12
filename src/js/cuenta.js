@@ -11,6 +11,7 @@ function openAccountModal() {
   if (!backdrop || !user) return;
   if ($('acc-nombre')) $('acc-nombre').value = user.nombre || '';
   if ($('acc-pin'))    $('acc-pin').value    = '';
+  if ($('account-recovery-output')) $('account-recovery-output').value = '';
   const wPin = $('acc-pin') && $('acc-pin').closest('.login-field');
   if (wPin) wPin.style.display = (user.global || perfilEstaActivo()) ? 'none' : '';
   const p = puntoPartida();

@@ -17,6 +17,7 @@ function bindPrioridades(){
   }
   row.append(legend,choices);host.append(row);
  }
+ if(typeof updateSurveyMetaSummary==='function')updateSurveyMetaSummary();
 }
 // undefined = untouched suggested value; null = explicit abstention. Never store Infinity.
 let quorumLocal=undefined;
@@ -33,5 +34,6 @@ function refreshQuorumControl(){
  $('quorum-expected').textContent=n+(confirmed?' previstos':' registrados (referencia)')+(confirmed&&!closed?' · provisional':'');$('quorum-max-label').textContent=limit;
  $('quorum-marker').style.setProperty('--mark',(Math.min(n,limit)-1)/(blank-1)*100+'%');$('quorum-blank').setAttribute('aria-pressed',String(v===null));
  invalidateReadStateCache();
+ if(typeof updateSurveyMetaSummary==='function')updateSurveyMetaSummary();
 }
 function bindQuorum(){const i=$('quorum-personal');if(!i)return;i.oninput=()=>{quorumLocal=+i.value===+i.max?null:PlanPrioridades.quorumValue(+i.value);refreshQuorumControl();triggerSave();};$('quorum-blank').onclick=()=>{quorumLocal=null;refreshQuorumControl();triggerSave();};refreshQuorumControl();}

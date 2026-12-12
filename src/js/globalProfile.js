@@ -145,7 +145,7 @@ async function refreshGlobalProfile() {
         $('global-join-eid').value=pending;
         $('global-claim-eid').value=destination;
         $('global-join-details').open=true;
-        globalStatus('Si ya participabas, recupera tu acceso anterior. Si es un viaje nuevo para ti, puedes entrar con invitación o solicitar acceso.');
+        globalStatus('Has recibido una invitación. Confirma tu nombre y pulsa «Entrar o solicitar acceso».');
       }
     }
     const host=$('global-trips-list'); host.replaceChildren();
@@ -288,7 +288,6 @@ function bindGlobalProfile() {
     if(!eid||!nombre) throw new Error('Introduce el código del viaje y tu nombre.');
     const trips=await globalRpc('global_trips');
     if(trips.some(t=>t.eid===eid)){await entrarViajeGlobal(eid);mtConsumeLink();return;}
-    if(!confirm('Si ya participabas con una versión anterior, usa Recuperar viaje para conservar tus respuestas. ¿Quieres crear una participación nueva?'))return;
     if(invite){
       await globalRpc('global_join',{p_eid:eid,p_nombre:nombre,p_invite:invite});
       mtConsumeLink(); $('global-join-eid').value=''; $('global-join-details').open=false; await entrarViajeGlobal(eid);

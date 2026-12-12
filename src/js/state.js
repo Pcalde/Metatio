@@ -18,6 +18,8 @@ var asistenciaActiva = true;
 var ajustesModeloDisponibles = false;
 var serverHasV2     = true;  // Detecta si _snapshot devuelve el campo `respuestas`
 var activeMode      = 'survey';
+var surveyEditMode  = false;
+var skippedQuestions = new Set();
 var draftDirty      = false;
 var weightByProb    = true;
 var mcUseEmpiricalProb = true;  // true = Monte Carlo con ausencias votadas
@@ -94,8 +96,12 @@ function applyData(data) {
 
   const cResp = $('count-resp');
   if (cResp) cResp.textContent = respuestas.length || respondentes.filter(r => r.ha_respondido !== false).length;
+  const cRespTop = $('count-resp-top');
+  if (cRespTop) cRespTop.textContent = respuestas.length || respondentes.filter(r => r.ha_respondido !== false).length;
   const cDeb = $('count-debate');
   if (cDeb) cDeb.textContent = debate.length + proscontras.length;
+  const cDebTop = $('count-debate-top');
+  if (cDebTop) cDebTop.textContent = debate.length + proscontras.length;
 
   if(typeof refreshDecisiones==='function')void refreshDecisiones();
   if(typeof refreshCensus==='function')void refreshCensus();

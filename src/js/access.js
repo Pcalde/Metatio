@@ -103,12 +103,27 @@ async function createInvite(eid, nombre, pinHash) {
   const res = await api({ action: 'manage_invites', eid, nombre, pinHash });
   return location.origin + location.pathname + '?e=' + encodeURIComponent(eid) + '&i=' + res.token;
 }
+function setSurveyEditMode(enabled) {
+  const canEdit = typeof canEditQuestionOrder === 'function' ? canEditQuestionOrder() : !document.body.classList.contains('participant-view');
+  surveyEditMode = !!(enabled && canEdit);
+  document.body.classList.toggle('survey-edit-mode', surveyEditMode);
+  const btn = $('btn-toggle-edit-mode');
+  if (btn) {
+    btn.classList.toggle('active', surveyEditMode);
+    btn.setAttribute('aria-pressed', String(surveyEditMode));
+    const lbl = btn.querySelector('span');
+    if (lbl) lbl.textContent = surveyEditMode ? 'Salir de edición' : 'Editar encuesta';
+  }
+}
 function renderAccessControls() {
   const host = $('access-controls');
   if (!host || !user) return;
   const organizer = respondentes.find(r => r.nombre.toLowerCase() === user.nombre.toLowerCase())?.organizer === true;
   document.body.classList.toggle('participant-view', !organizer);
-  host.hidden = false;
+  const editBtn = $('btn-toggle-edit-mode');
+  if (editBtn) editBtn.hidden = !organizer;
+  setSurveyEditMode(organizer && surveyEditMode);
+  host.hidden = !organizer;
   $('organizer-controls').hidden = !organizer;
   const select=$('access-next-organizer');
   if(organizer && select?.tagName==='SELECT') {
@@ -189,6 +204,43 @@ function bindAccessControls() {
     if (!/^[0-9a-f]{64}$/.test(code)) throw new Error('Introduce el código de recuperación de 64 caracteres.');
     await accessTransaction(eid, nombre, token, { action: 'recover_access', eid, nombre, code, newPin: token });
     $('recover-code').value = ''; await entrarViaje(eid);
+  }));
+  $('btn-toggle-edit-mode')?.addEventListener('click', () => {
+    setSurveyEditMode(!surveyEditMode);
+    if (surveyEditMode && activeMode !== 'survey' && typeof switchMode === 'function') switchMode('survey');
+  });
+  $('edit-quick-done')?.addEventListener('click', () => setSurveyEditMode(false));
+  $('edit-quick-add-q')?.addEventListener('click', () => {
+    const f = $('add-q-form'), t = $('btn-toggle-add-q');
+    if (f && !f.classList.contains('open') && t) t.click();
+    $('add-question-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => $('add-q-label')?.focus(), 220);
+  });
+  $('edit-quick-add-sec')?.addEventListener('click', () => {
+    const f = $('add-sec-form'), t = $('btn-toggle-add-sec');
+    if (f && !f.classList.contains('open') && t) t.click();
+    $('add-section-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => $('add-sec-nombre')?.focus(), 220);
+  });
+  $('edit-quick-order')?.addEventListener('click', () => {
+    if (typeof openQuestionOrder === 'function') openQuestionOrder();
+  });
+  $('edit-quick-access')?.addEventListener('click', () => {
+    const det = $('access-controls');
+    if (det) { det.open = true; det.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  $('account-recovery-btn')?.addEventListener('click', () => accessUi(async () => {
+    const code = randomHex(32);
+    if ($('account-recovery-output')) $('account-recovery-output').value = code;
+    if ($('access-recovery-code')) $('access-recovery-code').value = code;
+    await apiPost({ action: 'set_recovery', ...user, code });
+    downloadAccessText('metatio-recuperacion-' + user.eid + '.txt', 'Proyecto: ' + SUPABASE_URL + '\nViaje: ' + user.eid + '\nNombre: ' + user.nombre + '\nCódigo de un solo uso: ' + code);
+    if (typeof accountStatus === 'function') accountStatus('Código generado y descargado. Guárdalo en un lugar seguro.', 'ok');
+  }));
+  $('account-revoke-sessions-btn')?.addEventListener('click', () => accessUi(async () => {
+    await apiPost({ action: 'revoke_all_sessions', ...user });
+    if (typeof closeAccountModal === 'function') closeAccountModal();
+    logout();
   }));
 }
 bindAccessControls();

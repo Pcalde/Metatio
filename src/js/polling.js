@@ -88,6 +88,7 @@ function applyPollUpdate(data) {
 
   if (schemaChanged) {
     syncSchemaToDOM();
+    if (typeof syncCondicionesTrasCambioEsquema === 'function') syncCondicionesTrasCambioEsquema();
     if (typeof refreshNewQuestionConditions === 'function') refreshNewQuestionConditions();
   }
   if((schemaChanged||respChanged)&&typeof refreshMapMarkers==='function'&&_mapaInstance&&!$('map-modal-backdrop')?.hidden&&!document.querySelector('.mt-map-fix'))refreshMapMarkers();

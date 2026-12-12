@@ -9,6 +9,9 @@ function switchMode(mode) {
   document.querySelectorAll('#side-menu .mode-tab[data-mode]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.mode === mode);
   });
+  document.querySelectorAll('#trip-top-tabs .mt-top-tab[data-mode]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
 
   const vSurvey    = $('view-survey');
   const vConsensus = $('view-consensus');
@@ -217,6 +220,9 @@ function bindNavigation() {
   // Las pestañas de modo viven en el menú lateral (#side-menu), no en un
   // contenedor #mode-tabs (selector obsoleto que dejaba la navegación muerta).
   document.querySelectorAll('#side-menu .mode-tab[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+  document.querySelectorAll('#trip-top-tabs .mt-top-tab[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => switchMode(btn.dataset.mode));
   });
 

@@ -927,6 +927,7 @@ function renderTransportDynamicPanel(card, q) {
 }
 
 function toggleConditionalStepper(card, val) {
+  if (card.state && card.state.clearRadBtn) card.state.clearRadBtn.style.display = val ? '' : 'none';
   const pw = card.querySelector('.plazas-wrap');
   card.state?.routeFields?.show(val);
   const cs = card.state && card.state.stepperCfg;
@@ -1432,7 +1433,7 @@ var TIPOS = {
       });
 
       card.appendChild(wrap);
-      addDaySlotRow(card);
+    addDaySlotRow(card, { empty: true });
     },
     read(card) {
       const disponibilidades = [...card.querySelectorAll('.day-slot-row')].map(r => {
@@ -1455,6 +1456,7 @@ var TIPOS = {
         };
       }).filter(r => r.desde && r.hasta);
 
+      if (!disponibilidades.length && !restricciones.length) return null;
       return { disponibilidades, restricciones, duracionHoras: card.state.duracion.get() };
     },
     write(card, q, v) {
@@ -1490,6 +1492,14 @@ var TIPOS = {
       let dualBox       = null;
 
       const paint = () => {
+        const touched = !!card.state.touched;
+        card.classList.toggle('slider-untouched', !touched);
+        if (clearBtn) clearBtn.style.display = touched ? '' : 'none';
+        if (!touched) {
+          slider.style.setProperty('--pct', '0%');
+          display.innerHTML = `<span style="color:var(--muted);font-weight:500">Sin especificar</span> <span class="price-display-sub">(mueve el control para fijar valor)</span>`;
+          return;
+        }
         const idealVal = +slider.value;
         const pctIdeal = max > min ? ((idealVal - min) / (max - min)) * 100 : 0;
         slider.style.setProperty('--pct', pctIdeal + '%');
@@ -1507,14 +1517,30 @@ var TIPOS = {
       };
 
       slider.addEventListener('input', () => {
+        card.state.touched = true;
         if (sliderMax && +sliderMax.value < +slider.value) sliderMax.value = slider.value;
         paint();
         triggerSave();
       });
 
+      const clearRow = div('slider-clear-row');
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'btn-slider-clear';
+      clearBtn.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Quitar valor';
+      clearBtn.style.display = 'none';
+      clearBtn.addEventListener('click', () => {
+        card.state.touched = false;
+        if (hardCapToggle) hardCapToggle.checked = false;
+        if (dualBox) dualBox.style.display = 'none';
+        paint();
+        triggerSave();
+      });
+      clearRow.appendChild(clearBtn);
+
       const labels = div('price-labels');
       labels.innerHTML = `<span>${esc(min + unit)}</span><span>${esc(max + unit)}</span>`;
-      card.append(display, slider, labels);
+      card.append(display, slider, labels, clearRow);
 
       if (supportsDual) {
         const defaultCap = Math.min(max, Math.round((def + step * 3) / step) * step);
@@ -1542,6 +1568,7 @@ var TIPOS = {
         maxValLabel = dualBox.querySelector('.dual-max-val');
 
         hardCapToggle.addEventListener('change', () => {
+          card.state.touched = true;
           dualBox.style.display = hardCapToggle.checked ? 'block' : 'none';
           if (hardCapToggle.checked && +sliderMax.value < +slider.value) {
             sliderMax.value = Math.min(max, +slider.value + step * 2);
@@ -1551,6 +1578,7 @@ var TIPOS = {
         });
 
         sliderMax.addEventListener('input', () => {
+          card.state.touched = true;
           if (+sliderMax.value < +slider.value) slider.value = sliderMax.value;
           paint();
           triggerSave();
@@ -1559,14 +1587,16 @@ var TIPOS = {
         card.append(toggleLbl, dualBox);
       }
 
-      paint();
+      card.state.touched       = false;
       card.state.slider        = slider;
       card.state.sliderMax     = sliderMax;
       card.state.hardCapToggle = hardCapToggle;
       card.state.dualBox       = dualBox;
       card.state.paint         = paint;
+      paint();
     },
     read(card) {
+      if (!card.state.touched) return null;
       const ideal = +card.state.slider.value;
       if (card.state.hardCapToggle && card.state.hardCapToggle.checked && card.state.sliderMax) {
         const max = Math.max(ideal, +card.state.sliderMax.value);
@@ -1575,7 +1605,15 @@ var TIPOS = {
       return ideal;
     },
     write(card, q, v) {
-      if (v == null || !card.state || !card.state.slider) return;
+      if (!card.state || !card.state.slider) return;
+      if (v == null) {
+        card.state.touched = false;
+        if (card.state.hardCapToggle) card.state.hardCapToggle.checked = false;
+        if (card.state.dualBox) card.state.dualBox.style.display = 'none';
+        card.state.paint();
+        return;
+      }
+      card.state.touched = true;
       if (typeof v === 'object') {
         const ideal = v.ideal ?? v.value ?? v.min;
         const max   = v.max ?? ideal;
@@ -1611,7 +1649,19 @@ var TIPOS = {
       }
 
       (q.opciones || []).forEach(op => wrap.appendChild(createRadioItem(card, q, _rawOptPara(q, op))));
-      card.appendChild(wrap);
+      const clearRad = document.createElement('button');
+      clearRad.type = 'button';
+      clearRad.className = 'btn-radio-clear';
+      clearRad.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i> Quitar selección';
+      clearRad.style.display = 'none';
+      clearRad.addEventListener('click', () => {
+        card.querySelectorAll('input[type=radio]').forEach(r => { r.checked = false; });
+        clearRad.style.display = 'none';
+        toggleConditionalStepper(card, null);
+        triggerSave();
+      });
+      card.state.clearRadBtn = clearRad;
+      card.append(wrap, clearRad);
 
       if (cs) {
         card.state.stepper = createStepper(cs.min ?? 1, cs.max ?? 10, cs.default ?? 3, () => {
@@ -1723,7 +1773,8 @@ var TIPOS = {
 
   disponibilidad: {
     build(card) {
-      card.state.dias = createStepper(1, 30, 5, triggerSave);
+      card.state.diasTouched = false;
+      card.state.dias = createStepper(1, 30, 5, () => { card.state.diasTouched = true; triggerSave(); });
 
       const sec = div();
       const lab = div();
@@ -1764,13 +1815,18 @@ var TIPOS = {
         const h = r.querySelector('.range-to').value   || null;
         return { desde: d || h, hasta: h || d };
       }).filter(r => r.desde && r.hasta);
+      const anyToggle = TOGGLES_DISP.some(([k]) => card.querySelector(`input[data-k="${k}"]`)?.checked);
+      if (!rangos.length && !anyToggle && !card.state.diasTouched) return null;
       const out = { rangos, diasMax: card.state.dias.get() };
       TOGGLES_DISP.forEach(([k]) => { out[k] = card.querySelector(`input[data-k="${k}"]`).checked; });
       return out;
     },
     write(card, q, v) {
       if (!v) return;
-      if (v.diasMax != null && card.state.dias) card.state.dias.set(v.diasMax);
+      if (v.diasMax != null && card.state.dias) {
+        card.state.dias.set(v.diasMax);
+        card.state.diasTouched = true;
+      }
       TOGGLES_DISP.forEach(([k]) => {
         const el = card.querySelector(`input[data-k="${k}"]`);
         if (el) el.checked = !!v[k];
@@ -1856,11 +1912,12 @@ function addDaySlotRow(card, data = null) {
   if (!list) return;
   const franjas = card.state.franjas || FRANJAS_HORARIAS;
   const row = div('day-slot-row');
-  const desde = (data && (data.desde || data.fecha)) || hoyLocal();
-  const hasta = (data && (data.hasta || data.fecha)) || desde;
+  const isEmptyInit = !!(data && data.empty);
+  const desde = isEmptyInit ? '' : ((data && (data.desde || data.fecha)) || hoyLocal());
+  const hasta = isEmptyInit ? '' : ((data && (data.hasta || data.fecha)) || desde);
   let def = franjas.filter(f => ['comida', 'tarde', 'cena'].includes(f.id)).map(f => f.id);
   if (!def.length) def = franjas.map(f => f.id);
-  const activas = new Set(data && Array.isArray(data.franjas) ? data.franjas : def);
+  const activas = new Set(isEmptyInit ? [] : (data && Array.isArray(data.franjas) ? data.franjas : def));
 
   row.innerHTML = `
     <div class="day-slot-header">

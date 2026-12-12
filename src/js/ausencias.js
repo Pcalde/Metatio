@@ -31,6 +31,7 @@ function setProb(v) {
   // Preserve old numerical answers until their owner explicitly changes them.
   if(!options.some(([p])=>p===+s.value))options.push([+s.value,'Valor anterior']);
   for(const [p,label,icon] of options){const l=document.createElement('label'),i=document.createElement('input'),t=document.createElement('span'),sm=document.createElement('small'),ico=document.createElement('i'),name=document.createElement('strong');i.type='radio';i.name='asistencia-propia';i.value=p;i.checked=p===+s.value;ico.className='fa-solid '+(icon||'fa-clock-rotate-left');ico.setAttribute('aria-hidden','true');name.textContent=label;sm.textContent=p+' %';t.append(ico,name,sm);l.append(i,t);i.onchange=()=>{setProb(p);box.querySelector('input:checked')?.focus();triggerSave()};box.append(l);}
+  if(typeof updateSurveyMetaSummary==='function')updateSurveyMetaSummary();
 }
 
 function readAusCandidatos() {

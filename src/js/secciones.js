@@ -23,6 +23,8 @@
 
 var SEC_LS_GROUPINFO = 'cuestionador_groupinfo_v1'; // 'visible' | 'plegado' | 'esperar'
 var SEC_ESTADO = { idx: 0 };                        // índice (sobre schema) de la pregunta activa
+var _prevVisibleQids = null;
+var _prevVisibleSecs = null;
 
 // ── MODELO DE SECCIONES ─────────────────────────────────────────────────────
 // El raíl agrupa las preguntas por q.config.seccion. Las preguntas sin sección
@@ -101,6 +103,9 @@ function getGroupInfoMode() {
 function setGroupInfoMode(mode) {
   if (!['visible', 'plegado', 'esperar'].includes(mode)) mode = 'plegado';
   try { localStorage.setItem(SEC_LS_GROUPINFO, mode); } catch (e) {}
+  document.querySelectorAll('#sec-groupinfo-mode, .sec-groupinfo-select').forEach(s => {
+    if (s.value !== mode) s.value = mode;
+  });
   refreshSecciones();
 }
 
@@ -170,10 +175,14 @@ function buildCondEditor(host, schemaArr, currentQid, initial, beforeIdx) {
 
   const grid = div('cond-editor-grid');
   const selQ = document.createElement('select'); selQ.className = 'cond-q';
-  const selOp = document.createElement('select'); selOp.className = 'cond-op';
-  const selVal = document.createElement('select'); selVal.className = 'cond-val';
   const selNeg = document.createElement('select'); selNeg.className = 'cond-neg';
-  selNeg.innerHTML = '<option value="">si</option><option value="1">no</option>';
+  selNeg.innerHTML = '<option value="">cuando SÍ</option><option value="1">cuando NO</option>';
+  const selOp = document.createElement('select'); selOp.className = 'cond-op';
+  const valHost = div('cond-val-host');
+  const selVal = document.createElement('select'); selVal.className = 'cond-val';
+  const chipBox = div('cond-val-chips');
+  chipBox.style.display = 'none';
+  valHost.append(selVal, chipBox);
 
   const candidates = fuentesCondicion(schemaArr, currentQid, beforeIdx);
   const note = document.createElement('small');
@@ -194,28 +203,48 @@ function buildCondEditor(host, schemaArr, currentQid, initial, beforeIdx) {
     if(compound)selQ.value="__compound__";
     else if (cur && cur.qid && candidates.some(q => q.id === cur.qid)) selQ.value = cur.qid;
   };
-  // 'alguno' admite una lista de valores; aquí se representa como «incluye
-  // CUALQUIERA de…» y se guarda como {op:'alguno', valor:[...]}.
+  // 'alguno' admite una lista de valores; aquí se representa con chips clicables.
   const fillOps = q => {
     const ops = operadoresCondicion(q);
-    // Conservar una condición ponderada histórica, sin ofrecer esa operación ambigua en nuevas reglas.
     if (q?.tipo === 'voto-ponderado' && cur?.qid === q.id && cur.op === 'igual') ops.push('igual');
     selOp.innerHTML = ops.map(o => `<option value="${o}">${
-      q?.tipo === 'probabilidad-opcion' ? (o === 'alguno' ? 'probabilidad ≥ 50 % en alguna de…' : 'probabilidad ≥ 50 % en') : q?.tipo === 'voto-ponderado' && o !== 'igual' ? (o === 'alguno' ? 'puntos positivos en alguna de…' : 'puntos positivos en') : o === 'incluye' ? 'incluye la opción' : o === 'alguno' ? 'incluye CUALQUIERA de…' : 'es exactamente'}</option>`).join('');
+      q?.tipo === 'probabilidad-opcion' ? (o === 'alguno' ? 'probabilidad ≥ 50 % en alguna de…' : 'probabilidad ≥ 50 % en') : q?.tipo === 'voto-ponderado' && o !== 'igual' ? (o === 'alguno' ? 'puntos positivos en alguna de…' : 'puntos positivos en') : o === 'incluye' ? 'incluye la opción' : o === 'alguno' ? 'incluye cualquiera de…' : 'es exactamente'}</option>`).join('');
     if (cur && q && cur.qid === q.id && ops.includes(cur.op)) selOp.value = cur.op;
   };
   const optValsOf = q => (q?.opciones || []).map(op => normalizeOption(q, op)).filter(o => o.key);
   const fillVals = q => {
     const vals = optValsOf(q);
     const multi = selOp.value === 'alguno';
-    selVal.multiple = multi;
-    selVal.size = multi ? Math.min(Math.max(vals.length, 2), 6) : 1;
-    selVal.innerHTML = vals.length
-      ? vals.map(v => `<option value="${esc(v.key)}">${esc(v.label)}</option>`).join('')
-      : '<option value="">(esta pregunta no tiene opciones aún)</option>';
-    if (cur && q && cur.qid === q.id) {
-      const list = (Array.isArray(cur.valor) ? cur.valor : [cur.valor]).map(String);
-      [...selVal.options].forEach(o => { o.selected = list.includes(o.value); });
+    const curList = (cur && q && cur.qid === q.id)
+      ? (Array.isArray(cur.valor) ? cur.valor : [cur.valor]).map(String)
+      : [];
+    selVal.style.display = multi ? 'none' : '';
+    chipBox.style.display = multi ? 'flex' : 'none';
+    if (multi) {
+      chipBox.replaceChildren();
+      if (!vals.length) {
+        chipBox.textContent = '(esta pregunta no tiene opciones aún)';
+      } else {
+        vals.forEach(v => {
+          const lbl = document.createElement('label');
+          lbl.className = 'cond-val-chip';
+          const chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.value = v.key;
+          chk.checked = curList.includes(v.key);
+          lbl.append(chk, document.createTextNode(v.label));
+          chipBox.appendChild(lbl);
+        });
+      }
+    } else {
+      selVal.multiple = false;
+      selVal.size = 1;
+      selVal.innerHTML = vals.length
+        ? vals.map(v => `<option value="${esc(v.key)}">${esc(v.label)}</option>`).join('')
+        : '<option value="">(esta pregunta no tiene opciones aún)</option>';
+      if (curList.length) {
+        [...selVal.options].forEach(o => { o.selected = curList.includes(o.value); });
+      }
     }
   };
 
@@ -223,6 +252,7 @@ function buildCondEditor(host, schemaArr, currentQid, initial, beforeIdx) {
     const q = candidates.find(x => x.id === selQ.value) || null;
     const on = !!q;
     selOp.disabled = selVal.disabled = selNeg.disabled = !on;
+    valHost.style.display = on ? '' : 'none';
     fillOps(q); fillVals(q); refreshNote();
   };
   selQ.addEventListener('change', sync);
@@ -232,7 +262,7 @@ function buildCondEditor(host, schemaArr, currentQid, initial, beforeIdx) {
   });
   fillQ(); sync();
 
-  grid.append(selQ, selOp, selVal, selNeg);
+  grid.append(selQ, selNeg, selOp, valHost);
   host.append(lbl, grid, note);
   return {
     read() {
@@ -240,7 +270,7 @@ function buildCondEditor(host, schemaArr, currentQid, initial, beforeIdx) {
       if (!selQ.value) return null;
       const multi = selOp.value === 'alguno';
       const valor = multi
-        ? [...selVal.selectedOptions].map(o => o.value).filter(Boolean)
+        ? [...chipBox.querySelectorAll('input[type=checkbox]:checked')].map(o => o.value).filter(Boolean)
         : selVal.value;
       if (multi && !valor.length) return null; // «alguno» sin valores = sin condición
       if (!multi && !valor) return null;       // pregunta sin opciones aún
@@ -335,8 +365,13 @@ function secRazonOculta(q, answers) {
   const src = schema.find(x => x.id === cond.qid);
   if (!src) return 'la pregunta de su condición ya no existe';
   if (!esVisible(src, st)) return `porque «${src.label}» tampoco aplica`;
-  const valTxt = Array.isArray(cond.valor) ? cond.valor.join(' / ') : String(cond.valor);
-  return `porque «${src.label}» ${cond.no ? 'no ' : ''}${cond.op === 'igual' ? 'es' : 'no incluye'} «${valTxt}»`;
+  const rawList = Array.isArray(cond.valor) ? cond.valor : [cond.valor];
+  const valTxt = rawList.map(v => {
+    const op = (src.opciones || []).find(o => optVal(src, o) === String(v));
+    return op ? normalizeOption(src, op).label : String(v);
+  }).join(' / ');
+  if (cond.no) return `porque «${src.label}» ${cond.op === 'igual' ? 'es' : 'incluye'} «${valTxt}»`;
+  return `porque «${src.label}» ${cond.op === 'igual' ? 'no es' : 'no incluye'} «${valTxt}»`;
 }
 
 // Avisa a las tarjetas ACTIVAS (las visibles en pantalla) de que sus respuestas
@@ -474,6 +509,8 @@ function hiddenQuestionIds(draft) {
 // No reescribe renderAllQuestions: la llama primero (composición explícita) y
 // después aplica paginación, raíl, barra y paneles de estadísticas.
 function renderSecciones() {
+  _prevVisibleQids = null;
+  _prevVisibleSecs = null;
   renderAllQuestions();
   decorateSectionStats();
   applySectionPaging();
@@ -495,15 +532,25 @@ function secClampIndex() {
   }
 }
 
-function goToSection(i) {
+function goToSection(i, focusQid = null) {
   SEC_ESTADO.idx = i;
   secClampIndex();
   applySectionPaging();
   renderRail();
   renderBottomBar();
-  // Al cambiar de sección se vuelve ARRIBA del todo (no al borde de la
-  // tarjeta), para que el raíl y la cabecera queden a la vista.
-  setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 40);
+  if (focusQid) {
+    setTimeout(() => {
+      const card = cardFor(focusQid);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.remove('card-focus-pulse');
+        void card.offsetWidth;
+        card.classList.add('card-focus-pulse');
+      }
+    }, 40);
+  } else {
+    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 40);
+  }
 }
 
 function nextSection() {
@@ -539,24 +586,75 @@ function _applyMetaCardVisibility(cur, secs, answers) {
   const hasNav = !!lastNav;
   const isFirstSec = !hasNav || cur === firstNav;
   const isLastSec  = !hasNav || cur === lastNav;
+  const acc = $('survey-meta-accordion');
+  if (acc) acc.style.display = isFirstSec ? '' : 'none';
   const propia = $('asistencia-propia-card');
   if (propia) {
-    // No desmontar el slider: su valor se lee al enviar desde cualquier página.
-    // hidden + display evitan que otra regla de presentación revele la tarjeta.
-    const show = isFirstSec && asistenciaActiva;
+    const show = asistenciaActiva;
     propia.hidden = !show;
     if (show) propia.style.removeProperty('display');
     else propia.style.setProperty('display', 'none', 'important');
   }
-  const quorumCard=$('quorum-card');if(quorumCard)quorumCard.style.display=isFirstSec&&asistenciaActiva?'':'none';
-  const prioridadesCard=$('prioridades-card');if(prioridadesCard)prioridadesCard.style.display=isFirstSec?'':'none';
+  const quorumCard=$('quorum-card');if(quorumCard)quorumCard.style.display=asistenciaActiva?'':'none';
+  const prioridadesCard=$('prioridades-card');if(prioridadesCard)prioridadesCard.style.display='';
+  if (typeof updateSurveyMetaSummary === 'function') updateSurveyMetaSummary();
   const ausCard = $('ausencias-card');
   if (ausCard) {
-    // Sin respondentes la tarjeta nunca debe verse (dataset disponible lo fija
-    // renderAusencias); con datos, solo aparece al final del cuestionario.
     if (!asistenciaActiva || ausCard.dataset.available === '0') ausCard.style.display = 'none';
     else ausCard.style.display = isLastSec ? 'block' : 'none';
   }
+}
+
+function updateSurveyMetaSummary() {
+  const el = $('survey-meta-summary');
+  if (!el) return;
+  const parts = [];
+  if (asistenciaActiva) {
+    const prob = Number($('aus-prob-slider')?.value);
+    const cat = typeof ASISTENCIA_CATEGORIAS !== 'undefined'
+      ? ASISTENCIA_CATEGORIAS.find(([p]) => p === prob)
+      : null;
+    parts.push('Asistencia: ' + (cat ? `${cat[1]} (${prob}%)` : `${prob || 75}%`));
+    if (typeof readQuorum === 'function') {
+      const q = readQuorum();
+      parts.push('Mínimo: ' + (q === null ? 'Sin pref.' : `${q} pers.`));
+    }
+  }
+  if (typeof readPrioridades === 'function') {
+    const nPrio = Object.keys(readPrioridades() || {}).length;
+    parts.push(`Prioridades: ${nPrio}/5`);
+  }
+  el.textContent = parts.join(' · ') || 'Pulsa para ajustar';
+}
+
+function _detectConditionalUnlocks(st, secs) {
+  const curVisQ = new Set();
+  const curVisSecs = new Set();
+  schema.forEach(q => {
+    if (!q.config?.esEncabezado && esVisible(q, st)) curVisQ.add(q.id);
+  });
+  secs.forEach(s => {
+    if (!_secNoAplica(s, st)) curVisSecs.add(s.nombre || s.titulo);
+  });
+  if (_prevVisibleQids !== null) {
+    const newlyVisQ = schema.filter(q => !q.config?.esEncabezado && curVisQ.has(q.id) && !_prevVisibleQids.has(q.id));
+    const newlyVisSecs = secs.filter(s => curVisSecs.has(s.nombre || s.titulo) && !_prevVisibleSecs.has(s.nombre || s.titulo));
+    newlyVisQ.forEach(q => {
+      const card = cardFor(q.id);
+      if (card) {
+        card.classList.remove('card-just-revealed');
+        void card.offsetWidth;
+        card.classList.add('card-just-revealed');
+      }
+    });
+    if (newlyVisSecs.length) {
+      showStatus(`Nueva sección disponible: «${newlyVisSecs[0].titulo}»`, 'ok', 4000);
+    } else if (newlyVisQ.length) {
+      showStatus(`Nueva pregunta condicional: «${newlyVisQ[0].label}»`, 'ok', 3500);
+    }
+  }
+  _prevVisibleQids = curVisQ;
+  _prevVisibleSecs = curVisSecs;
 }
 
 // Muestra TODAS las tarjetas visibles de la sección activa; el resto queda
@@ -571,12 +669,10 @@ function applySectionPaging() {
   const secs = seccionesDelEsquema();
   const cur = _secDeIdx(SEC_ESTADO.idx, secs) || secs[0];
   _applyMetaCardVisibility(cur, secs, st);
+  _detectConditionalUnlocks(st, secs);
   syncQuestionCardOrder();
   let activeIds = null;
   if (cur) {
-    // Preguntas visibles de la sección + su tarjeta «marca» SIEMPRE que el
-    // índice activo sea de esa misma sección (la marca no es una pregunta
-    // «visible» normal, pero es la página de las secciones sin preguntas).
     activeIds = new Set(_secItemsVisibles(cur, st).map(it => it.q.id));
     if (cur.encabezadoIdx >= 0 && _secDeIdx(SEC_ESTADO.idx, secs) === cur) {
       activeIds.add(schema[cur.encabezadoIdx].id);
@@ -586,6 +682,7 @@ function applySectionPaging() {
   [...container.querySelectorAll(':scope > .card[data-qid]')].forEach(c => {
     c.style.display = (activeIds && activeIds.has(c.dataset.qid)) ? '' : 'none';
   });
+  renumberCards();
   renderRail();
   renderBottomBar();
   updateHiddenNotice();
@@ -612,7 +709,7 @@ function syncCondicionesTrasCambioEsquema() {
     const cond = q.config && q.config.mostrarSi;
     if (!cond || !cond.qid || ids.has(cond.qid)) return;
     delete q.config.mostrarSi;
-    if (user) {
+    if (user && typeof canEditQuestionOrder === 'function' && canEditQuestionOrder()) {
       apiAuth({
         action: 'edit_pregunta',
         eid: user.eid, nombre: user.nombre, pinHash: user.pinHash,
@@ -649,6 +746,10 @@ function _esRawProbabilidad(raw, tipoFuente) {
 function _secHasAnswer(raw, tipo) {
   if (raw == null) return false;
   if (tipo === 'textarea') return true;
+  if (tipo === 'probabilidad-opcion') {
+    return raw && typeof raw === 'object' &&
+      Object.values(raw).some(v => v != null && !isNaN(v));
+  }
   if (Array.isArray(raw)) return raw.length > 0;
   if (tipo === 'disponibilidad') {
     return !!(raw.rangos && raw.rangos.length) || !!raw.soloFinde || !!raw.meDaIgual || !!raw.noSe ||
@@ -658,16 +759,17 @@ function _secHasAnswer(raw, tipo) {
     return !!((raw.disponibilidades && raw.disponibilidades.length) ||
               (raw.restricciones && raw.restricciones.length));
   }
-  if (tipo === 'slider') return true;
+  if (tipo === 'slider') return raw != null;
   if (typeof raw === 'object') {
     if ('estado' in raw) return true;
     return Object.values(raw).some(v => Number(v) !== 0);
   }
-  if (tipo === 'probabilidad-opcion') {
-    return raw && typeof raw === 'object' &&
-      Object.values(raw).some(v => v != null && !isNaN(v));
-  }
   return String(raw).length > 0;
+}
+
+function _secQuestionStatus(q, st) {
+  if (typeof skippedQuestions !== 'undefined' && skippedQuestions.has(q.id)) return 'skipped';
+  return _secHasAnswer(st[q.id], q.tipo) ? 'answered' : 'pending';
 }
 
 function _secOculta(sec, answers) {
@@ -701,7 +803,7 @@ function renderRail() {
   secs.forEach((sec, si) => {
     const items = _secItemsVisibles(sec, st);
     const allHidden = _secNoAplica(sec, st);
-    const answered = items.length > 0 && items.every(it => _secHasAnswer(st[it.q.id], it.q.tipo));
+    const answered = items.length > 0 && items.every(it => _secQuestionStatus(it.q, st) !== 'pending');
     const active = cur === sec;
     if (!allHidden) shownNum++;
 
@@ -713,7 +815,7 @@ function renderRail() {
       : answered ? '<i class="fa-solid fa-check" aria-hidden="true"></i>'
       : active ? '<i class="fa-solid fa-circle-dot" aria-hidden="true"></i>'
       : '<i class="fa-regular fa-circle" aria-hidden="true"></i>';
-    const num = String(shownNum || 1).padStart(2, '0');
+    const num = allHidden ? '—' : String(shownNum || 1).padStart(2, '0');
     // Ficha del raíl: zona navegable (botón) + botón de gestionar sección,
     // que abre un menú inline con Renombrar / Eliminar sección / Añadir pregunta.
     const main = document.createElement('button');
@@ -779,15 +881,17 @@ function renderRail() {
         const s = document.createElement('button');
         s.type = 'button';
         s.className = 'sec-rail-subitem' + (it.i === SEC_ESTADO.idx ? ' current' : '');
-        // Punto de estado en Font Awesome (respondida / actual / pendiente).
-        const dot = _secHasAnswer(st[it.q.id], it.q.tipo)
-          ? '<i class="fa-solid fa-check" aria-hidden="true"></i>'
-          : it.i === SEC_ESTADO.idx
-            ? '<i class="fa-solid fa-circle-dot" aria-hidden="true"></i>'
-            : '<i class="fa-regular fa-circle" aria-hidden="true"></i>';
+        const qStatus = _secQuestionStatus(it.q, st);
+        const dot = qStatus === 'skipped'
+          ? '<i class="fa-solid fa-forward-step" aria-hidden="true"></i>'
+          : qStatus === 'answered'
+            ? '<i class="fa-solid fa-check" aria-hidden="true"></i>'
+            : it.i === SEC_ESTADO.idx
+              ? '<i class="fa-solid fa-circle-dot" aria-hidden="true"></i>'
+              : '<i class="fa-regular fa-circle" aria-hidden="true"></i>';
         s.innerHTML = `<span class="sub-dot">${dot}</span><span class="sub-txt">${esc(it.q.label)}</span>`;
-        s.title = it.q.label;
-        s.addEventListener('click', e => { e.stopPropagation(); goToSection(it.i); });
+        s.title = it.q.label + (qStatus === 'skipped' ? ' (omitida)' : '');
+        s.addEventListener('click', e => { e.stopPropagation(); goToSection(it.i, it.q.id); });
         sub.appendChild(s);
       });
       b.appendChild(sub);
@@ -1209,8 +1313,8 @@ async function crearSeccion(nombre) {
 function secGroupInfoRow() {
   const row = div('sec-groupinfo-row');
   row.innerHTML =
-    '<label for="sec-groupinfo-mode">Grupo:</label>' +
-    '<select id="sec-groupinfo-mode">' +
+    '<label>Grupo:</label>' +
+    '<select class="sec-groupinfo-select" aria-label="Mostrar respuestas del grupo">' +
       '<option value="visible">Mostrar siempre</option>' +
       '<option value="plegado">Plegado</option>' +
       '<option value="esperar">Tras responder</option>' +
@@ -1258,16 +1362,21 @@ function decorateSectionStats() {
   if (!container) return;
   const mode = getGroupInfoMode();
   const submitted = getMySubmittedAnswers();
+  const hasResp = Array.isArray(respuestas) && respuestas.length > 0;
   [...container.querySelectorAll(':scope > .card[data-qid]')].forEach(card => {
     const qid = card.dataset.qid;
     const q = schema.find(x => x.id === qid);
     if (!q || q.tipo === 'textarea') return;
     let wrap = card.querySelector(':scope > .reform-stats-wrap');
+    if (!hasResp) {
+      if (wrap) wrap.remove();
+      return;
+    }
     if (!wrap) {
       wrap = div('reform-stats-wrap');
       wrap.innerHTML = `
         <div class="reform-stats-head">
-          <span><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Lo que responde el grupo</span>
+          <span><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Lo que responde el grupo <small style="opacity:0.8">(${respuestas.length} resp.)</small></span>
           <span class="reform-stats-tools">
             <button type="button" class="btn-link-like btn-toggle-stats"></button>
           </span>
@@ -1281,7 +1390,6 @@ function decorateSectionStats() {
         e.currentTarget.textContent = hidden ? 'Ocultar' : 'Mostrar';
       });
     }
-    // Modo del panel bajo esta sección: visible / plegado / esperar-respuesta.
     const answered = _secHasAnswer(readState().answers[qid], q.tipo);
     let open = true;
     if (mode === 'plegado') open = false;
@@ -1305,7 +1413,7 @@ function renderReformSectionFor(qid, myAnsPre) {
   try {
     box.innerHTML = '';
     const myAns = myAnsPre !== undefined ? myAnsPre : getMySubmittedAnswers();
-    const card = buildAnalyticalCard(q, 0, myAns);
+    const card = buildAnalyticalCard(q, 0, myAns, { readOnly: true });
     if (card) {
       card.classList.add('ref-card-embedded');
       box.appendChild(card);

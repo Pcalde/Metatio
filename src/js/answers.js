@@ -24,6 +24,8 @@ function setDraftDirty(isDirty) {
   draftDirty = isDirty;
   const badge = $('badge-draft');
   if (badge) badge.style.display = isDirty ? 'inline' : 'none';
+  const badgeTop = $('badge-draft-top');
+  if (badgeTop) badgeTop.style.display = isDirty ? 'inline' : 'none';
   updateSubmitBtnLabel();
 }
 
@@ -67,7 +69,14 @@ function readStateForDraft() { return readState(); }
 
 function saveDraft() {
   if (!user) return;
-  try { localStorage.setItem(LS_DRAFT(user.eid), JSON.stringify({...readStateForDraft(),quorum_auto:typeof quorumIsAutomatic==='function'&&quorumIsAutomatic()})); } catch (e) {}
+  try {
+    const payload = {
+      ...readStateForDraft(),
+      _skipped: typeof skippedQuestions !== 'undefined' ? [...skippedQuestions] : [],
+      quorum_auto: typeof quorumIsAutomatic === 'function' && quorumIsAutomatic(),
+    };
+    localStorage.setItem(LS_DRAFT(user.eid), JSON.stringify(payload));
+  } catch (e) {}
 }
 
 function restoreDraft() {
@@ -79,9 +88,23 @@ function restoreDraft() {
       return;
     }
     const d = JSON.parse(raw);
+    if (typeof skippedQuestions !== 'undefined') {
+      skippedQuestions = new Set(Array.isArray(d._skipped) ? d._skipped : []);
+    }
     schema.forEach(q => {
       if (q.tipo === 'textarea') return;
       const card = cardFor(q.id), type = TIPOS[q.tipo];
+      if (card && typeof skippedQuestions !== 'undefined') {
+        const isSkipped = skippedQuestions.has(q.id);
+        card.classList.toggle('is-skipped', isSkipped);
+        const btn = card.querySelector('.btn-skip-q');
+        if (btn) {
+          btn.setAttribute('aria-pressed', isSkipped ? 'true' : 'false');
+          btn.innerHTML = isSkipped
+            ? '<i class="fa-solid fa-eye" aria-hidden="true"></i> <span>Responder</span>'
+            : '<i class="fa-solid fa-forward-step" aria-hidden="true"></i> <span>Pasar</span>';
+        }
+      }
       if (!card || !type || !d.answers || !(q.id in d.answers)) return;
       try { type.write(card, q, d.answers[q.id]); }
       catch (e) { console.warn('Borrador: no se pudo restaurar', q.id, e); }
@@ -152,6 +175,7 @@ function collectAnswers() {
 
   schema.forEach(q => {
     // Visibilidad evaluada sobre el propio borrador recién leído (sin caché).
+    if (typeof skippedQuestions !== 'undefined' && skippedQuestions.has(q.id)) return;
     if (typeof esVisible === 'function' && !esVisible(q, st.answers)) return;
     let v = st.answers[q.id];
     // Compatibilidad con borradores/encuestas antiguos: si no hay nada bajo el
@@ -174,6 +198,7 @@ function collectAnswers() {
 function validarRespuestas() {
   const draft=readState().answers;
   for (const q of schema) {
+    if(typeof skippedQuestions!=='undefined'&&skippedQuestions.has(q.id))continue;
     if(typeof esVisible==='function'&&!esVisible(q,draft))continue;
     const card = cardFor(q.id);
     if (!card) continue;
@@ -245,6 +270,15 @@ function patchSingleAnswer(qid, newVal) {
   const card = cardFor(qid);
   if (!q || !card || !TIPOS[q.tipo]) return;
 
+  if (typeof skippedQuestions !== 'undefined' && skippedQuestions.has(qid)) {
+    skippedQuestions.delete(qid);
+    card.classList.remove('is-skipped');
+    const btn = card.querySelector('.btn-skip-q');
+    if (btn) {
+      btn.setAttribute('aria-pressed', 'false');
+      btn.innerHTML = '<i class="fa-solid fa-forward-step" aria-hidden="true"></i> <span>Pasar</span>';
+    }
+  }
   TIPOS[q.tipo].write(card, q, newVal);
 
   // El cambio se refleja en las estadísticas del grupo y queda pendiente de envío
