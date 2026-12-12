@@ -127,10 +127,10 @@ button, label, a, input, textarea, select { -webkit-tap-highlight-color: transpa
     --nucleo:     #8257c9;
     --nucleo-100: #251930;
 
-    --ok:    #1a5514;  
-    --warn:  #775014;  
-    --err:   #5c1818;  
-    --star:  #084e94; 
+    --ok:    #5cc46d;
+    --warn:  #e2a83b;
+    --err:   #eb6a64;
+    --star:  #58a6ff;
 
     --pond-pos:      var(--accent2);      /* #6aa87b */
     --pond-pos-bg:   rgba(106, 168, 123, 0.15); /* o var(--ok-bg) #1f2e1c */
@@ -193,11 +193,11 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--i
 .trips-join-fields input { flex: 1; min-width: 180px; }
 
 /* ── SURVEY ────────────────────────────────────────────────────────────── */
-#survey-screen { padding: 40px 20px 80px; }
+#survey-screen { padding: 20px 20px 88px; }
 
-header { text-align: center; margin-bottom: 48px; }
+header { text-align: center; margin-bottom: 18px; }
 header h1 {
-  font-family: 'Fraunces', serif; font-size: clamp(2.4rem,6vw,4rem);
+  font-family: 'Fraunces', serif; font-size: clamp(1.65rem, 3.6vw, 2.5rem);
   font-weight: 300; line-height: 1.1; letter-spacing: -0.02em;
 }
 header h1 em { font-style: italic; color: var(--accent); }
@@ -856,8 +856,11 @@ body.map-modal-open { overflow: hidden; }
 
 /* Tarjeta «marca» de sección (config.esEncabezado): encabezado decorativo */
 .card.sec-section-header {
-  background: linear-gradient(135deg, var(--card), var(--bg));
-  border: 1px solid var(--border); padding: 18px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--border);
+  border-radius: 0;
+  padding: 6px 4px 12px;
 }
 .sec-section-title {
   display: flex; align-items: center; gap: 12px;
@@ -933,7 +936,7 @@ body.map-modal-open { overflow: hidden; }
 /* Aviso «no aplica» dentro de la tarjeta activa */
 .sec-hidden-notice {
   display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
-  font-size: .8rem; color: var(--muted); background: #fdf6ec;
+  font-size: .8rem; color: var(--muted); background: var(--warn-bg);
   border: 1px dashed var(--border); border-radius: 8px;
   padding: 8px 12px; margin: 4px 0 12px;
 }
@@ -1100,7 +1103,7 @@ body.map-modal-open { overflow: hidden; }
 .debate-col-async { display: flex; flex-direction: column; gap: 18px; }
 .propuestas-list { display: flex; flex-direction: column; gap: 8px; }
 .propuesta-item { background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--accent3); border-radius: 8px; padding: 10px 12px; }
-.propuesta-item.resuelta { border-left-color: var(--accent2); background: #f2f8f4; }
+.propuesta-item.resuelta { border-left-color: var(--accent2); background: var(--accent2-100); }
 .prop-status-badge { font-size: 0.68rem; text-transform: uppercase; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--border); margin-right: 6px; }
 .prop-status-badge.ok { background: var(--accent2); color: var(--btn-fg); }
 
