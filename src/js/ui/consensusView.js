@@ -700,33 +700,36 @@ function buildFeasibleSolutionsSection(soluciones, diagnosticos, topo, scopeLabe
         .sort((a, b) => b.drop - a.drop);
 
       fragHtml = `
-        <div class="sol-frag-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px">
-            <div>
-              <span class="kpi-label">Resiliencia Logística (Monte Carlo, ${frag.nSim} sims)</span>
-              <div style="font-size:1.35rem;font-weight:700;color:${viaPct >= 80 ? 'var(--accent2)' : viaPct >= 50 ? '#b7791f' : 'var(--accent)'}">
-                ${viaPct}% viabilidad ante bajas
-              </div>
-            </div>
-            <div>
-              <span class="kpi-label">Imprescindibles (colapso inmediato si faltan)</span>
-              <div style="margin-top:4px">
-                ${criticos.length ? criticos.map(c => `<span class="voter-chip veto">${esc(c)}</span>`).join(' ') : `<span style="color:var(--accent2);font-size:0.8rem">✓ Ninguno crítico ${logOn ? '(hay holgura de coches)' : '(sin restricción logística)'}</span>`}
-              </div>
-            </div>
-          </div>
-          <div class="ref-dist-list">
-            ${cadenaArr.slice(0, 5).map(item => `
-              <div class="ref-dist-row">
-                <span class="ref-dist-name">${esc(item.nombre)}${item.crit ? '⚠️' : ''}</span>
-                <div class="ref-bar-track" style="flex:1">
-                  <div class="ref-bar-fill ${item.crit ? 'negative' : ''}" style="width:${Math.min(100, Math.max(3, item.drop))}%"></div>
+        <details class="mt-tech-details">
+          <summary><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Resiliencia ante bajas: <b>${viaPct}%</b> · ${criticos.length ? `${criticos.length} imprescindible(s)` : 'Sin críticos'}</span></summary>
+          <div class="sol-frag-box" style="margin-top:8px;padding-top:8px;border-top:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px">
+              <div>
+                <span class="kpi-label">Simulación Monte Carlo (${frag.nSim} escenarios)</span>
+                <div style="font-size:1.25rem;font-weight:700;color:${viaPct >= 80 ? 'var(--accent2)' : viaPct >= 50 ? '#b7791f' : 'var(--accent)'}">
+                  ${viaPct}% viabilidad ante bajas
                 </div>
-                <span class="ref-dist-val" style="width:70px;text-align:right">-${item.drop}% viab.</span>
               </div>
-            `).join('')}
+              <div>
+                <span class="kpi-label">Imprescindibles (colapso si faltan)</span>
+                <div style="margin-top:4px">
+                  ${criticos.length ? criticos.map(c => `<span class="voter-chip veto">${esc(c)}</span>`).join(' ') : `<span style="color:var(--accent2);font-size:0.8rem">✓ Ninguno crítico ${logOn ? '(hay holgura de coches)' : '(sin restricción logística)'}</span>`}
+                </div>
+              </div>
+            </div>
+            <div class="ref-dist-list">
+              ${cadenaArr.slice(0, 5).map(item => `
+                <div class="ref-dist-row">
+                  <span class="ref-dist-name">${esc(item.nombre)}${item.crit ? '⚠️' : ''}</span>
+                  <div class="ref-bar-track" style="flex:1">
+                    <div class="ref-bar-fill ${item.crit ? 'negative' : ''}" style="width:${Math.min(100, Math.max(3, item.drop))}%"></div>
+                  </div>
+                  <span class="ref-dist-val" style="width:70px;text-align:right">-${item.drop}% viab.</span>
+                </div>
+              `).join('')}
+            </div>
           </div>
-        </div>
+        </details>
       `;
     }
 
@@ -1067,15 +1070,23 @@ function buildProbabilidadOpcionConsensus(card, q, myVal) {
     return row;
   };
 
-  // Cabecera de síntesis de la pregunta (Expectativa a priori vs Candidatas en Frontera de Pareto)
+  // Cabecera de síntesis + gráfica Pareto plegada en detalle técnico
   const summaryBar = div();
   summaryBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:0.82rem;color:var(--muted)';
   summaryBar.innerHTML = `
-    <span><b>Candidatas en la Frontera de Pareto (${evalRes.frontera.length})</b> · Las opciones no dominadas compiten en la decisión principal.</span>
-    <span>Votantes: <b>${evalRes.nVotantes}</b> · Asistencia esperada a priori: <b>${evalRes.eBase.toFixed(1)}</b> pers.</span>
+    <span><b>Opciones destacadas (${evalRes.frontera.length})</b> · Las mejor equilibradas entre apoyo y consenso.</span>
+    <span>Votantes: <b>${evalRes.nVotantes}</b>${evalRes.eBase ? ` · Asistencia prevista: <b>~${evalRes.eBase.toFixed(1)}</b> pers.` : ''}</span>
   `;
   card.appendChild(summaryBar);
-  card.appendChild(buildParetoPlot(evalRes));
+  const paretoPlot = buildParetoPlot(evalRes);
+  if (paretoPlot && paretoPlot.children.length) {
+    const paretoDet = document.createElement('details');
+    paretoDet.className = 'mt-tech-details';
+    paretoDet.style.marginBottom = '12px';
+    paretoDet.innerHTML = '<summary>Ver gráfico técnico (Frontera de Pareto: E[X] frente a P25)</summary>';
+    paretoDet.appendChild(paretoPlot);
+    card.appendChild(paretoDet);
+  }
 
   const frontList = div('ref-opt-list');
   if (evalRes.frontera.length) {
@@ -1340,17 +1351,17 @@ function buildSliderConsensus(card, q, myVal) {
   wrap.innerHTML = `
     <div class="kpi-grid" style="margin-bottom:14px">
       <div class="kpi-box">
-        <span class="kpi-label">${DecisionModel.role(q)==='presupuesto'?'Restricción activa (tope común)':'Mínimo declarado'}</span>
+        <span class="kpi-label">${DecisionModel.role(q)==='presupuesto'?'Tope común del grupo':'Mínimo declarado'}</span>
         <span class="kpi-val" style="color:var(--accent)">${vMinCap}${esc(unit)}</span>
-        <small>Por ${esc(entries[0].nombre)}${vMinIdeal < vMinCap ? ` ( cómodo mín: ${vMinIdeal}${esc(unit)} )` : ''}</small>
+        <small>Limitado por ${esc(entries[0].nombre)}${vMinIdeal < vMinCap ? ` (cómodo mín: ${vMinIdeal}${esc(unit)})` : ''}</small>
       </div>
       <div class="kpi-box">
-        <span class="kpi-label">Percentil 25 (Q₁ cómodo)</span>
+        <span class="kpi-label">75% acepta al menos</span>
         <span class="kpi-val">${q1}${esc(unit)}</span>
-        <small>Cuantil empírico de valores declarados</small>
+        <small>Presupuesto cómodo (Q₁)</small>
       </div>
       <div class="kpi-box">
-        <span class="kpi-label">Mediana / Media</span>
+        <span class="kpi-label">Típico (mediana) / Media</span>
         <span class="kpi-val">${med}${esc(unit)} <small>/ ${Math.round(mean)}${esc(unit)}</small></span>
       </div>
     </div>
