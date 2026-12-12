@@ -68,12 +68,23 @@ function renderResultados() {
   }
 }
 
+// Clase semántica progresiva para probabilidad (Azul > Verde > Ámbar > Naranja > Rojo)
+function probPillClass(p) {
+  const n = Number(p);
+  if (!Number.isFinite(n)) return '';
+  if (n >= 0.90) return 'prob-p-max';
+  if (n >= 0.70) return 'prob-p-high';
+  if (n >= 0.50) return 'prob-p-mid';
+  if (n >= 0.25) return 'prob-p-low';
+  return 'prob-p-veto';
+}
+
 function buildResultsOverview(studies,mode,integrated){
   const card=div('card ref-summary-card mt-results-overview');
   const on=typeof asistenciaActiva==='undefined'||asistenciaActiva;
   const ps=on?respondentes.map(r=>({nombre:r.nombre,p:getEffectiveProb(r.nombre)})):[];
   const expected=ps.reduce((a,b)=>a+b.p,0),sd=Math.sqrt(ps.reduce((a,b)=>a+b.p*(1-b.p),0));
-  card.innerHTML=`<div class="ref-summary-header"><div><div class="card-title"><span class="num"><i class="fa-solid fa-chart-simple"></i></span> Panorama de resultados</div><p class="mt-results-note">${esc(integrated?'Optimización conjunta y estudios por pregunta.':mode.enabled?'Factibilidad temporal indeterminada: aún no hay fechas evaluables.':mode.reason)}</p></div>${on&&!integrated?`<label class="toggle-label"><input type="checkbox" class="mt-weight" ${weightByProb?'checked':''}><span class="toggle-pill"></span><span>Ponderar rankings por asistencia</span></label>`:''}</div><div class="kpi-grid"><div class="kpi-box"><span class="kpi-label">Respuestas enviadas</span><span class="kpi-val">${respuestas.length} <small>/ ${respondentes.length} participantes</small></span></div><div class="kpi-box"><span class="kpi-label">Estudios independientes</span><span class="kpi-val">${studies.length}</span></div><div class="kpi-box"><span class="kpi-label">Asistencia esperada a priori</span><span class="kpi-val">${on?expected.toFixed(1)+' ± '+sd.toFixed(1):'Desactivada'}</span>${on?'<small>Desviación típica bajo independencia</small>':''}</div></div>${on?`<div class="kpi-pills mt-attendance-pills">${ps.sort((a,b)=>b.p-a.p).map(x=>`<span class="user-prob-pill">${esc(x.nombre)} <b>${Math.round(100*x.p)}%</b></span>`).join('')}</div>`:''}`;
+  card.innerHTML=`<div class="ref-summary-header"><div><div class="card-title"><span class="num"><i class="fa-solid fa-chart-simple"></i></span> Panorama de resultados</div><p class="mt-results-note">${esc(integrated?'Optimización conjunta y estudios por pregunta.':mode.enabled?'Factibilidad temporal indeterminada: aún no hay fechas evaluables.':mode.reason)}</p></div>${on&&!integrated?`<label class="toggle-label"><input type="checkbox" class="mt-weight" ${weightByProb?'checked':''}><span class="toggle-pill"></span><span>Ponderar rankings por asistencia</span></label>`:''}</div><div class="kpi-grid"><div class="kpi-box"><span class="kpi-label">Respuestas enviadas</span><span class="kpi-val">${respuestas.length} <small>/ ${respondentes.length} participantes</small></span></div><div class="kpi-box"><span class="kpi-label">Estudios independientes</span><span class="kpi-val">${studies.length}</span></div><div class="kpi-box"><span class="kpi-label">Asistencia esperada a priori</span><span class="kpi-val">${on?expected.toFixed(1)+' ± '+sd.toFixed(1):'Desactivada'}</span>${on?'<small>Desviación típica bajo independencia</small>':''}</div></div>${on?`<div class="kpi-pills mt-attendance-pills">${ps.sort((a,b)=>b.p-a.p).map(x=>`<span class="user-prob-pill ${probPillClass(x.p)}">${esc(x.nombre)} <b>${Math.round(100*x.p)}%</b></span>`).join('')}</div>`:''}`;
   card.querySelector('.mt-weight')?.addEventListener('change',e=>{weightByProb=e.target.checked;renderResultados();});
   return card;
 }
@@ -199,7 +210,7 @@ function buildExecutiveSummaryCard(model, soluciones, topo) {
       <div class="kpi-box">
         <span class="kpi-label">Probabilidad efectiva por miembro</span>
         <div class="kpi-pills">
-          ${probs.map(u => `<span class="user-prob-pill">${esc(u.nombre)} <b>${Math.round(u.p * 100)}%</b></span>`).join('')}
+          ${probs.map(u => `<span class="user-prob-pill ${probPillClass(u.p)}">${esc(u.nombre)} <b>${Math.round(u.p * 100)}%</b></span>`).join('')}
         </div>
       </div>
     </div>
@@ -993,7 +1004,7 @@ function buildProbabilidadOpcionConsensus(card, q, myVal) {
 
     const votersHtml = porUsuarioEntries.length
       ? porUsuarioEntries.map(([nom, p]) => {
-          const cls = p === 0 ? 'veto' : (p >= 0.90 ? 'star' : '');
+          const cls = probPillClass(p);
           return `<span class="voter-chip ${cls}">${esc(nom)} <b>${Math.round(p * 100)}%</b></span>`;
         }).join('')
       : `<span style="color:var(--muted);font-size:0.75rem">Sin valoraciones aún</span>`;
