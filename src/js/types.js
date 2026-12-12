@@ -65,15 +65,42 @@ function div(cls, txt) {
     .prob-item { display:flex; flex-direction:column; gap:6px; padding:8px 0; border-bottom:1px solid rgba(128,128,128,0.12); }
     .prob-top-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
     .prob-scale-row { display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; }
-    .btn-prob-cat { flex:1; min-width:74px; padding:5px 6px; border-radius:7px; border:1px solid var(--border); background:transparent; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:0.75rem; transition:all 0.14s; user-select:none; }
+    .btn-prob-cat { flex:1; min-width:74px; padding:6px 6px; border-radius:7px; border:1px solid var(--border); border-bottom-width:2px; background:transparent; color:inherit; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:0.75rem; transition:all 0.14s; user-select:none; }
     .btn-prob-cat small { font-size:0.66rem; color:var(--muted); font-variant-numeric:tabular-nums; }
     .btn-prob-cat:hover { border-color:var(--muted); background:rgba(128,128,128,0.05); }
-    .btn-prob-cat.active[data-prob="0"]    { background:rgba(239,68,68,0.16); border-color:#ef4444; color:#ef4444; font-weight:600; }
-    .btn-prob-cat.active[data-prob="0.2"]  { background:rgba(249,115,22,0.15); border-color:#f97316; color:#f97316; font-weight:600; }
-    .btn-prob-cat.active[data-prob="0.5"]  { background:rgba(234,179,8,0.15);  border-color:#eab308; color:#ca8a04; font-weight:600; }
-    .btn-prob-cat.active[data-prob="0.75"] { background:rgba(59,130,246,0.15); border-color:#3b82f6; color:#3b82f6; font-weight:600; }
+    .btn-prob-cat[data-prob="0"]    { border-bottom-color:rgba(220,38,38,0.45); }
+    .btn-prob-cat[data-prob="0.2"],
+    .btn-prob-cat[data-prob="0.25"] { border-bottom-color:rgba(234,88,12,0.45); }
+    .btn-prob-cat[data-prob="0.4"]  { border-bottom-color:rgba(217,119,6,0.45); }
+    .btn-prob-cat[data-prob="0.5"]  { border-bottom-color:rgba(181,137,0,0.45); }
+    .btn-prob-cat[data-prob="0.6"]  { border-bottom-color:rgba(92,148,13,0.45); }
+    .btn-prob-cat[data-prob="0.75"],
+    .btn-prob-cat[data-prob="0.8"]  { border-bottom-color:rgba(35,140,86,0.45); }
+    .btn-prob-cat[data-prob="0.9"],
+    .btn-prob-cat[data-prob="0.98"] { border-bottom-color:rgba(37,99,235,0.55); }
+
+    .btn-prob-cat.active[data-prob="0"]    { background:rgba(220,38,38,0.16); border-color:#dc2626; color:#dc2626; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.2"],
+    .btn-prob-cat.active[data-prob="0.25"] { background:rgba(234,88,12,0.16); border-color:#ea580c; color:#ea580c; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.4"]  { background:rgba(217,119,6,0.16); border-color:#d97706; color:#b45309; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.5"]  { background:rgba(202,138,4,0.16); border-color:#ca8a04; color:#a16207; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.6"]  { background:rgba(101,163,13,0.16); border-color:#65a30d; color:#4d7c0f; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.75"],
+    .btn-prob-cat.active[data-prob="0.8"]  { background:rgba(22,163,74,0.16); border-color:#16a34a; color:#15803d; font-weight:600; }
     .btn-prob-cat.active[data-prob="0.9"],
-    .btn-prob-cat.active[data-prob="0.98"] { background:rgba(16,185,129,0.16); border-color:#10b981; color:#10b981; font-weight:600; }
+    .btn-prob-cat.active[data-prob="0.98"] { background:rgba(37,99,235,0.16); border-color:#2563eb; color:#2563eb; font-weight:600; }
+    @media (prefers-color-scheme: dark) {
+      .btn-prob-cat.active[data-prob="0"]    { color:#f87171; border-color:#f87171; }
+      .btn-prob-cat.active[data-prob="0.2"],
+      .btn-prob-cat.active[data-prob="0.25"] { color:#fb923c; border-color:#fb923c; }
+      .btn-prob-cat.active[data-prob="0.4"]  { color:#fbbf24; border-color:#fbbf24; }
+      .btn-prob-cat.active[data-prob="0.5"]  { color:#fde047; border-color:#fde047; }
+      .btn-prob-cat.active[data-prob="0.6"]  { color:#a3e635; border-color:#a3e635; }
+      .btn-prob-cat.active[data-prob="0.75"],
+      .btn-prob-cat.active[data-prob="0.8"]  { color:#4ade80; border-color:#4ade80; }
+      .btn-prob-cat.active[data-prob="0.9"],
+      .btn-prob-cat.active[data-prob="0.98"] { color:#60a5fa; border-color:#60a5fa; }
+    }
     .btn-prob-cat.active small { color:inherit; opacity:0.85; }
 
     /* Clases de soporte para consensusView.js */

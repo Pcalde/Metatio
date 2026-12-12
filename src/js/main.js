@@ -231,12 +231,10 @@ function bindNavigation() {
   const bd = $('side-nav-backdrop');
   if (bd) bd.addEventListener('click', closeSideNav);
 
-  // Botón de inicio de la barra superior: vuelve a «Mis viajes» conservando
-  // el perfil (logout suave). Solo tiene sentido si existe perfil local.
+  // Botón de salida del viaje: vuelve a «Mis viajes». Visible siempre dentro del viaje.
   const btnTrips = $('btn-back-trips');
   if (btnTrips) {
-    btnTrips.style.display =
-      (typeof hayPerfilLocal === 'function' && hayPerfilLocal()) ? '' : 'none';
+    btnTrips.style.display = '';
     btnTrips.addEventListener('click', () => {
       if (typeof volverATrips === 'function') volverATrips(); else logout();
     });
