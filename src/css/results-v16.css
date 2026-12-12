@@ -48,8 +48,11 @@
 
 .mt-mini-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.68rem;color:var(--muted)}.mt-mini-legend span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:var(--accent3)}.mt-mini-legend .maximum:before{background:var(--mt-pos)}.mt-mini-legend .minimum:before{background:var(--mt-neg)}
 
-/* v16.4: six-color descending rank scale; applies also to the printable summary. */
-.mt-workspace,.mt-report-content{--mt-rank-max:#35965f;--mt-rank-q1:#4c87ce;--mt-rank-q2:#d5b02e;--mt-rank-q3:#e18b37;--mt-rank-q4:#d95850;--mt-rank-min:#a22c45;}
+/* v16.4: six-color descending rank scale; blue > green > yellow > orange > coral > crimson. */
+.mt-workspace,.mt-report-content{--mt-rank-max:#2563eb;--mt-rank-q1:#2f9e62;--mt-rank-q2:#d5b02e;--mt-rank-q3:#e18b37;--mt-rank-q4:#d95850;--mt-rank-min:#a22c45;}
+@media (prefers-color-scheme: dark){
+  .mt-workspace,.mt-report-content{--mt-rank-max:#4f8ff7;--mt-rank-q1:#45b876;--mt-rank-q2:#e0be42;--mt-rank-q3:#ea9748;--mt-rank-q4:#e66b63;--mt-rank-min:#cf4862;}
+}
 .mt-workspace .mt-mini-track b.maximum,.mt-workspace .mt-mini-days b.maximum,.mt-report-content .mt-mini-track b.maximum,.mt-report-content .mt-mini-days b.maximum,.mt-mini-legend .maximum:before{background:var(--mt-rank-max);opacity:1}
 .mt-workspace .mt-mini-track b.quartile1,.mt-workspace .mt-mini-days b.quartile1,.mt-report-content .mt-mini-track b.quartile1,.mt-report-content .mt-mini-days b.quartile1,.mt-mini-legend .quartile1:before{background:var(--mt-rank-q1);opacity:1}
 .mt-workspace .mt-mini-track b.quartile2,.mt-workspace .mt-mini-days b.quartile2,.mt-report-content .mt-mini-track b.quartile2,.mt-report-content .mt-mini-days b.quartile2,.mt-mini-legend .quartile2:before{background:var(--mt-rank-q2);opacity:1}

@@ -531,23 +531,6 @@
   border-color: var(--accent2);
   color: var(--accent2);
 }
-.mt-mini-track b.leader {
-  background: var(--accent2) !important;
-  opacity: 1 !important;
-}
-.mt-mini-track b.other {
-  background: var(--accent3) !important;
-  opacity: 0.72 !important;
-}
-.mt-mini-days b.leader {
-  background: var(--accent2) !important;
-  opacity: 1 !important;
-}
-.mt-mini-days b.other {
-  background: var(--accent3) !important;
-  opacity: 0.65 !important;
-}
-
 /* Botones ? de guía más discretos */
 .mg-help-button {
   opacity: 0.48;
@@ -556,6 +539,279 @@
 .mg-help-button:hover,
 .mg-help-button:focus-visible {
   opacity: 1;
+}
+
+/* ── 8. BOTÓN SALIR DEL VIAJE MÁS INTUITIVO Y LLAMATIVO ─────────────────── */
+.user-tag {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+}
+.mt-back-trips-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--accent);
+  background: var(--accent-100);
+  color: var(--accent);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.12s;
+}
+.mt-back-trips-btn:hover {
+  background: var(--accent);
+  color: var(--btn-fg);
+  transform: translateX(-1px);
+}
+.utag-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+}
+.mt-logout-icon-btn {
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.mt-logout-icon-btn:hover {
+  background: var(--bg-bot1);
+}
+
+/* ── 9. PILLS DE PROBABILIDAD EFECTIVA POR MIEMBRO ───────────────────────── */
+.user-prob-pill,
+.voter-chip {
+  transition: border-color 0.15s, background 0.15s;
+}
+.user-prob-pill.prob-p-max,
+.voter-chip.prob-p-max {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+.user-prob-pill.prob-p-high,
+.voter-chip.prob-p-high {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: #16a34a;
+  color: #15803d;
+}
+.user-prob-pill.prob-p-mid,
+.voter-chip.prob-p-mid {
+  background: rgba(202, 138, 4, 0.14);
+  border-color: #ca8a04;
+  color: #9a6700;
+}
+.user-prob-pill.prob-p-low,
+.voter-chip.prob-p-low {
+  background: rgba(234, 88, 12, 0.14);
+  border-color: #ea580c;
+  color: #c2410c;
+}
+.user-prob-pill.prob-p-veto,
+.voter-chip.prob-p-veto {
+  background: rgba(220, 38, 38, 0.14);
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  .user-prob-pill.prob-p-max,
+  .voter-chip.prob-p-max { color: #93c5fd; border-color: #60a5fa; }
+  .user-prob-pill.prob-p-high,
+  .voter-chip.prob-p-high { color: #86efac; border-color: #4ade80; }
+  .user-prob-pill.prob-p-mid,
+  .voter-chip.prob-p-mid { color: #fde047; border-color: #eab308; }
+  .user-prob-pill.prob-p-low,
+  .voter-chip.prob-p-low { color: #fdba74; border-color: #fb923c; }
+  .user-prob-pill.prob-p-veto,
+  .voter-chip.prob-p-veto { color: #fca5a5; border-color: #f87171; }
+}
+
+/* ── 10. STEPPER PROPIO PARA MÍNIMO HIPOTÉTICO DE QUÓRUM ─────────────────── */
+.mt-custom-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+  min-height: 40px;
+  max-width: max-content;
+}
+.mt-custom-stepper:focus-within {
+  border-color: var(--accent3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent3) 22%, transparent);
+}
+.mt-step-btn {
+  width: 36px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.mt-step-btn:hover {
+  background: var(--card);
+  color: var(--accent3);
+}
+.mt-step-input {
+  width: 56px !important;
+  max-width: 64px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--border) !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: var(--card) !important;
+  color: var(--ink) !important;
+  text-align: center;
+  padding: 6px 4px !important;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.mt-step-input::-webkit-outer-spin-button,
+.mt-step-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.mt-step-reset {
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--accent3-100);
+  color: var(--accent3);
+  padding: 0 10px;
+  height: 38px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mt-step-reset:hover {
+  filter: brightness(0.95);
+}
+
+/* ── 11. RAÍL DE SECCIONES SIN CORTES + SCROLLBARS DISEÑADAS ─────────────── */
+@media (min-width: 761px) {
+  .form-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(252px, 286px);
+    max-width: 1320px;
+    gap: 24px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .form-wrap {
+    grid-template-columns: minmax(0, 1fr) 256px;
+    gap: 18px;
+  }
+  .form-wrap > .sec-main { grid-column: 1; }
+  .form-wrap > .sec-rail { grid-column: 2; }
+}
+.sec-rail {
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: 12px 10px;
+}
+.sec-rail-item {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.sec-rail-main {
+  align-items: flex-start;
+  grid-template-columns: 16px 24px minmax(0, 1fr);
+}
+.sec-rail-label {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+  line-height: 1.3;
+  font-size: 0.88rem;
+}
+.sec-rail-sub {
+  padding-left: 28px;
+}
+.sec-rail-subitem {
+  align-items: flex-start;
+  padding: 4px 6px;
+}
+.sec-rail-subitem .sub-dot {
+  margin-top: 2px;
+}
+.sec-rail-subitem .sub-txt {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: normal;
+  line-height: 1.3;
+}
+
+/* Scrollbars finas y acordes a la paleta en todo Metatio */
+.sec-rail,
+.side-menu,
+.mt-work-nav,
+.mt-work-chart,
+.live-feed,
+.debate-threads-list,
+.map-modal-body,
+.gep-opts-list {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 35%, var(--border)) transparent;
+}
+.sec-rail::-webkit-scrollbar,
+.side-menu::-webkit-scrollbar,
+.mt-work-nav::-webkit-scrollbar,
+.mt-work-chart::-webkit-scrollbar,
+.live-feed::-webkit-scrollbar,
+.debate-threads-list::-webkit-scrollbar,
+.map-modal-body::-webkit-scrollbar,
+.gep-opts-list::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sec-rail::-webkit-scrollbar-track,
+.side-menu::-webkit-scrollbar-track,
+.mt-work-nav::-webkit-scrollbar-track,
+.mt-work-chart::-webkit-scrollbar-track,
+.live-feed::-webkit-scrollbar-track,
+.debate-threads-list::-webkit-scrollbar-track,
+.map-modal-body::-webkit-scrollbar-track,
+.gep-opts-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sec-rail::-webkit-scrollbar-thumb,
+.side-menu::-webkit-scrollbar-thumb,
+.mt-work-nav::-webkit-scrollbar-thumb,
+.mt-work-chart::-webkit-scrollbar-thumb,
+.live-feed::-webkit-scrollbar-thumb,
+.debate-threads-list::-webkit-scrollbar-thumb,
+.map-modal-body::-webkit-scrollbar-thumb,
+.gep-opts-list::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted) 35%, var(--border));
+  border-radius: 99px;
+}
+.sec-rail::-webkit-scrollbar-thumb:hover,
+.side-menu::-webkit-scrollbar-thumb:hover,
+.mt-work-nav::-webkit-scrollbar-thumb:hover,
+.mt-work-chart::-webkit-scrollbar-thumb:hover,
+.live-feed::-webkit-scrollbar-thumb:hover,
+.debate-threads-list::-webkit-scrollbar-thumb:hover,
+.map-modal-body::-webkit-scrollbar-thumb:hover,
+.gep-opts-list::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted) 60%, var(--border));
 }
 
 /* Toast de estado superior más visible pero ligero */
