@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Metatio</title>
-<meta name="metatio-version" content="17.3.3">
+<meta name="metatio-version" content="17.4.0">
 <script>if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) document.title = "Metatio · Local";</script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
@@ -12,15 +12,16 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="src/css/styles.css?v=17.3.3">
-  <link rel="stylesheet" href="src/css/access.css?v=17.3.3">
-  <link rel="stylesheet" href="src/css/identity.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/options.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/question-order.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/results-v13.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/results-v16.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/guia.css?v=17.3.3">
-<link rel="stylesheet" href="src/css/decision-priorities.css?v=17.3.3">
+  <link rel="stylesheet" href="src/css/styles.css?v=17.4.0">
+  <link rel="stylesheet" href="src/css/access.css?v=17.4.0">
+  <link rel="stylesheet" href="src/css/identity.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/options.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/question-order.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/results-v13.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/results-v16.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/guia.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/decision-priorities.css?v=17.4.0">
+<link rel="stylesheet" href="src/css/ux-polish.css?v=17.4.0">
 </head>
 <body>
 
@@ -59,63 +60,109 @@
         <button type="button" class="btn-link-like ma-link" id="global-mode-reset">¿Has olvidado tu contraseña?</button>
       </div>
       <div id="global-account-panel" hidden>
-        <div class="mt-dashboard">
-        <aside class="mt-left" aria-label="Cuenta y navegación">
-        <div class="trips-profile-row ma-account"><span class="trips-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span><div class="trips-profile-txt"><strong id="global-display-name"></strong><span id="global-email-label" class="trips-note"></span></div><button type="button" id="global-logout" class="btn-link-like">Cerrar sesión</button></div>
-        <details id="mt-profile-edit"><summary>Editar perfil</summary><div class="login-field"><label for="mt-name">Nombre visible</label><input id="mt-name" maxlength="40" autocomplete="nickname"></div><p class="trips-note">No tiene que coincidir con tu correo ni cambia los nombres de viajes anteriores.</p><button type="button" class="btn-propose" id="mt-save-name">Guardar nombre</button></details>
-        <nav class="mt-nav" aria-label="Atajos"><button type="button" class="btn-link-like" data-mt-target="global-trips-list"><i class="fa-solid fa-suitcase"></i> Mis viajes</button><button type="button" class="btn-link-like" data-mt-target="mt-contacts"><i class="fa-solid fa-users"></i> Contactos</button><button type="button" class="btn-link-like" id="mt-open-guide"><i class="fa-solid fa-book-open"></i> Guía</button><button type="button" class="btn-link-like" id="mt-open-docs"><i class="fa-solid fa-book"></i> Documentación</button><button type="button" class="btn-link-like" data-mt-target="global-recover-details"><i class="fa-solid fa-clock-rotate-left"></i> Recuperar viaje</button></nav>
-        </aside>
-        <main id="global-travel-panel" class="mt-main">
-          <div class="mt-title-row"><h2>Mis viajes</h2><button type="button" class="btn-link-like" id="global-refresh">Actualizar</button></div>
-          <div id="global-trips-list" class="trips-list"></div>
+        <div class="mt-account-bar" aria-label="Cuenta y navegación">
+          <div class="mt-account-bar-user">
+            <span class="trips-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+            <div class="trips-profile-txt">
+              <strong id="global-display-name"></strong>
+              <span id="global-email-label" class="trips-note" style="margin:0;text-align:left"></span>
+            </div>
+          </div>
+          <nav class="mt-nav mt-account-bar-actions" aria-label="Atajos" style="display:flex;margin-top:0">
+            <button type="button" class="btn-link-like" id="mt-open-guide"><i class="fa-solid fa-book-open"></i> Guía</button>
+            <button type="button" class="btn-link-like" id="mt-open-docs"><i class="fa-solid fa-book"></i> Documentación</button>
+            <button type="button" class="btn-link-like" data-mt-target="global-recover-details"><i class="fa-solid fa-clock-rotate-left"></i> Recuperar viaje</button>
+            <button type="button" id="global-logout" class="btn-link-like"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button>
+          </nav>
+        </div>
 
-          <div class="ma-actions">
-            <details id="global-join-details"><summary><i class="fa-solid fa-link" aria-hidden="true"></i> Unirme a un viaje</summary>
-              <p class="trips-note">Pega un enlace o el código del viaje. Si ya perteneces, entrarás directamente. Sin invitación puedes solicitar acceso. Si ya participabas con otro sistema, recupera tu acceso para conservar tus respuestas.</p>
-              <div class="login-field"><label for="global-join-eid">Enlace o código del viaje</label><input type="text" id="global-join-eid" autocomplete="off"></div>
-              <div class="login-field"><label for="global-join-name">Tu nombre en el viaje</label><input type="text" id="global-join-name" maxlength="40"></div>
-              <div class="login-field" id="mt-request-note-field"><label for="mt-request-note">Mensaje al organizador (opcional)</label><input id="mt-request-note" maxlength="300" placeholder="Soy Juan, me ha pasado el enlace…"></div><button type="button" class="btn-propose" id="global-join">Entrar o solicitar acceso</button>
+        <div class="mt-dashboard-2col">
+          <main id="global-travel-panel" class="mt-main">
+            <section class="mt-module">
+              <div class="mt-title-row"><h2>Mis viajes</h2><button type="button" class="btn-link-like" id="global-refresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar</button></div>
+              <div id="global-trips-list" class="trips-list" style="margin-bottom:14px"></div>
+
+              <div class="ma-actions" style="margin:0">
+                <details id="global-create-details"><summary><i class="fa-solid fa-plus" aria-hidden="true"></i> Crear un viaje</summary>
+                  <div class="login-field"><label for="global-new-title">Título</label><input type="text" id="global-new-title" maxlength="80" placeholder="Escapada de fin de semana"></div>
+                  <div class="login-field"><label for="global-new-eid">Código único</label><input type="text" id="global-new-eid" maxlength="60" autocomplete="off" placeholder="escapada-2026"></div>
+                  <div class="login-field"><label for="global-new-name">Tu nombre en el viaje</label><input type="text" id="global-new-name" maxlength="40"></div>
+                  <div class="login-field"><label for="global-new-template">Plantilla</label><select id="global-new-template"><option value="completa">Completa de viaje (recomendada)</option><option value="minima">Viaje mínimo</option><option value="quedada">Quedada</option><option value="vacia">En blanco</option></select></div>
+                  <button type="button" class="btn-propose" id="global-create">Crear viaje</button>
+                </details>
+                <details id="global-join-details"><summary><i class="fa-solid fa-link" aria-hidden="true"></i> Unirme a un viaje</summary>
+                  <p class="trips-note" style="text-align:left;margin-top:0">Pega un enlace o el código del viaje. Si ya perteneces, entrarás directamente; si no, podrás enviar una solicitud. Si participabas antes con PIN, usa «Recuperar viaje».</p>
+                  <div class="login-field"><label for="global-join-eid">Enlace o código del viaje</label><input type="text" id="global-join-eid" autocomplete="off"></div>
+                  <div class="login-field"><label for="global-join-name">Tu nombre en el viaje</label><input type="text" id="global-join-name" maxlength="40"></div>
+                  <div class="login-field" id="mt-request-note-field"><label for="mt-request-note">Mensaje al organizador (opcional)</label><input id="mt-request-note" maxlength="300" placeholder="Soy Juan, me ha pasado el enlace…"></div>
+                  <button type="button" class="btn-propose" id="global-join">Entrar o solicitar acceso</button>
+                </details>
+              </div>
+            </section>
+
+            <details class="mt-module mt-collapsible" id="mt-activity-details">
+              <summary><span><i class="fa-solid fa-bell" aria-hidden="true"></i> Actividad reciente</span><button type="button" class="btn-link-like" id="mt-mark-seen" onclick="event.stopPropagation()">Marcar como leída</button></summary>
+              <div id="mt-events" class="mt-feed" aria-live="polite"></div>
             </details>
-            <details id="global-create-details"><summary><i class="fa-solid fa-plus" aria-hidden="true"></i> Crear un viaje</summary>
-              <div class="login-field"><label for="global-new-title">Título</label><input type="text" id="global-new-title" maxlength="80" placeholder="Escapada de fin de semana"></div>
-              <div class="login-field"><label for="global-new-eid">Código único</label><input type="text" id="global-new-eid" maxlength="60" autocomplete="off" placeholder="escapada-2026"></div>
-              <div class="login-field"><label for="global-new-name">Tu nombre en el viaje</label><input type="text" id="global-new-name" maxlength="40"></div>
-              <div class="login-field"><label for="global-new-template">Plantilla</label><select id="global-new-template"><option value="vacia">En blanco</option><option value="minima">Viaje mínimo</option><option value="completa">Completa de viaje</option><option value="quedada">Quedada</option></select></div>
-              <button type="button" class="btn-propose" id="global-create">Crear viaje</button>
+          </main>
+
+          <aside id="mt-right" class="mt-right" aria-label="Invitaciones y utilidades">
+            <section class="mt-module" id="mt-inbox-module">
+              <h2>Invitaciones y pendientes <span id="mt-count" class="mt-count"></span></h2>
+              <div id="mt-inbox"></div>
+              <div id="mt-pending" style="margin-top:8px"></div>
+            </section>
+
+            <details class="mt-module mt-collapsible" id="mt-contacts">
+              <summary><span><i class="fa-solid fa-users" aria-hidden="true"></i> Contactos</span></summary>
+              <p class="trips-note" style="text-align:left;margin-top:0">Comparte tu código personal para añadir contactos sin mostrar tu correo.</p>
+              <div class="mt-code-row"><code id="mt-code">—</code><button type="button" class="btn-link-like" id="mt-copy-code">Copiar</button></div>
+              <div class="login-field"><label for="mt-friend-code">Código de un contacto</label><input id="mt-friend-code" maxlength="20" autocomplete="off"></div>
+              <button type="button" class="btn-propose" id="mt-add-contact">Enviar solicitud</button>
+              <div id="mt-contact-list" style="margin-top:10px"></div>
             </details>
-            <details id="global-recover-details"><summary><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recuperar un viaje anterior</summary>
-              <p class="trips-note">Si ya participabas, vincula ese mismo acceso sin perder tus respuestas ni permisos.</p>
-              <div id="global-local-route"><strong>¿Tienes el dispositivo original?</strong><p class="trips-note">Desbloquea sus accesos guardados y selecciona el viaje.</p><button type="button" class="btn-propose" id="global-open-local">Abrir accesos de este dispositivo</button><div id="global-local-list" class="trips-list"></div></div>
+
+            <details class="mt-module mt-collapsible" id="global-recover-details">
+              <summary><span><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Recuperar viaje anterior</span></summary>
+              <p class="trips-note" style="text-align:left;margin-top:0">Vincula un acceso antiguo sin perder tus respuestas ni permisos.</p>
+              <div id="global-local-route"><strong>¿Tienes el dispositivo original?</strong><p class="trips-note" style="text-align:left">Desbloquea sus accesos guardados y selecciona el viaje.</p><button type="button" class="btn-propose" id="global-open-local">Abrir accesos de este dispositivo</button><div id="global-local-list" class="trips-list"></div></div>
               <div class="ma-separator"><span>o acredita tu acceso</span></div>
               <div class="login-field"><label for="global-claim-eid">Código del viaje</label><input type="text" id="global-claim-eid" autocomplete="off"></div>
               <div class="login-field"><label for="global-claim-name">Nombre que usabas en el viaje</label><input type="text" id="global-claim-name" maxlength="40"></div>
-              <div class="login-field"><label for="global-claim-mode">¿Qué conservas?</label><select id="global-claim-mode"><option value="legacy">El PIN original del viaje</option><option value="recovery">Un código de recuperación</option><option value="deterministic">La contraseña del perfil multidispositivo anterior</option></select><p class="trips-note" id="global-claim-hint">El PIN que introducías antes para entrar en ese viaje, no la contraseña de tu cuenta.</p></div>
+              <div class="login-field"><label for="global-claim-mode">¿Qué conservas?</label><select id="global-claim-mode"><option value="legacy">El PIN original del viaje</option><option value="recovery">Un código de recuperación</option><option value="deterministic">La contraseña del perfil multidispositivo anterior</option></select><p class="trips-note" style="text-align:left" id="global-claim-hint">El PIN que introducías antes para entrar en ese viaje, no la contraseña de tu cuenta.</p></div>
               <div class="login-field" id="global-claim-profile-field" hidden><label for="global-claim-profile-name">Nombre del perfil anterior</label><input type="text" id="global-claim-profile-name" maxlength="40"></div>
               <div class="login-field"><label for="global-claim-secret" id="global-claim-secret-label">PIN original</label><input id="global-claim-secret" type="password" autocomplete="off"></div>
               <button type="button" class="btn-propose" id="global-claim">Vincular viaje</button>
-              <p class="trips-note">Si no conservas ninguna credencial, pide al responsable de Metatio que compruebe tu identidad. Una invitación nueva no recupera tus respuestas antiguas.</p>
             </details>
-          </div>
-          <section class="mt-module"><div class="mt-title-row"><h2>Actividad reciente</h2><button type="button" class="btn-link-like" id="mt-mark-seen">Marcar como leída</button></div><div id="mt-events" class="mt-feed" aria-live="polite"></div></section>
-        </main>
-        <aside id="mt-right" class="mt-right" aria-label="Invitaciones y ayuda">
-          <section class="mt-module"><h2>Invitaciones y solicitudes <span id="mt-count" class="mt-count"></span></h2><div id="mt-inbox"></div></section>
-          <section class="mt-module"><h2>Pendientes</h2><div id="mt-pending"></div></section>
-          <section class="mt-module" id="mt-contacts"><h2>Contactos</h2><p class="trips-note">Comparte tu código personal para añadir contactos sin mostrar tu correo.</p><div class="mt-code-row"><code id="mt-code">—</code><button type="button" class="btn-link-like" id="mt-copy-code">Copiar</button></div><div class="login-field"><label for="mt-friend-code">Código de un contacto</label><input id="mt-friend-code" maxlength="20" autocomplete="off"></div><button type="button" class="btn-propose" id="mt-add-contact">Enviar solicitud</button><div id="mt-contact-list"></div></section>
-          <section class="mt-module" id="mt-guide"><h2>¿Qué quieres hacer?</h2><p class="trips-note">Recorre Metatio paso a paso o experimenta sin modificar viajes reales.</p><div class="mt-guide-choices"><button type="button" class="btn-propose" data-guide-role="participant">Voy a entrar a un viaje</button><button type="button" class="btn-propose" data-guide-role="organizer">Voy a organizar un viaje</button><button type="button" class="btn-propose" data-guide-role="demo">Estoy probando</button></div><button type="button" class="btn-link-like" id="mt-guide-manual">Manual de uso</button></section>
-        </aside>
-        <div class="mt-settings">
-        <details id="global-password-details"><summary>Contraseña de la cuenta</summary>
-          <p class="trips-note">Si accedes con Google, no necesitas crear una contraseña de Metatio.</p>
-          <div class="login-field"><label for="global-next-password">Nueva contraseña (mínimo 8 caracteres)</label><input id="global-next-password" type="password" autocomplete="new-password"></div>
-          <button type="button" class="btn-propose" id="global-change-password">Guardar contraseña</button>
-        </details>
-        </div>
+
+            <details class="mt-module mt-collapsible" id="mt-profile-edit">
+              <summary><span><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Perfil y contraseña</span></summary>
+              <div class="login-field"><label for="mt-name">Nombre visible</label><input id="mt-name" maxlength="40" autocomplete="nickname"></div>
+              <p class="trips-note" style="text-align:left">No cambia los nombres en viajes anteriores.</p>
+              <button type="button" class="btn-propose" id="mt-save-name">Guardar nombre</button>
+              <details id="global-password-details" style="margin-top:12px"><summary>Contraseña de la cuenta</summary>
+                <p class="trips-note" style="text-align:left">Si accedes con Google, no necesitas crear una contraseña de Metatio.</p>
+                <div class="login-field"><label for="global-next-password">Nueva contraseña (mínimo 8 caracteres)</label><input id="global-next-password" type="password" autocomplete="new-password"></div>
+                <button type="button" class="btn-propose" id="global-change-password">Guardar contraseña</button>
+              </details>
+            </details>
+
+            <details class="mt-module mt-collapsible" id="mt-guide">
+              <summary><span><i class="fa-solid fa-compass" aria-hidden="true"></i> ¿Cómo funciona?</span></summary>
+              <p class="trips-note" style="text-align:left;margin-top:0">Recorre Metatio paso a paso o prueba sin modificar viajes reales.</p>
+              <div class="mt-guide-choices">
+                <button type="button" class="btn-propose" data-guide-role="participant">Voy a entrar a un viaje</button>
+                <button type="button" class="btn-propose" data-guide-role="organizer">Voy a organizar un viaje</button>
+                <button type="button" class="btn-propose" data-guide-role="demo">Estoy probando</button>
+              </div>
+              <button type="button" class="btn-link-like" id="mt-guide-manual">Manual de uso</button>
+            </details>
+          </aside>
         </div>
       </div>
       <p id="global-status" class="trips-note ma-status" role="status" aria-live="polite"></p>
     </section>
-    <details id="legacy-access" class="ma-legacy">
+    <details id="legacy-access" class="ma-legacy ma-legacy-subtle">
       <summary>Accesos de versiones anteriores</summary>
       <p class="trips-note" id="legacy-intro">Si ya tenías viajes guardados en este navegador, puedes abrirlos aquí. Para sincronizarlos, inicia sesión en tu cuenta y elige recuperar un viaje anterior. No necesitas crear un perfil local para usar Google o correo.</p>
     <!-- Card 1: crear perfil (solo si no existe perfil local) -->
@@ -357,10 +404,18 @@
       <span id="utag-nombre">-</span>
       <span class="eid" id="utag-eid" title="Código de acceso"></span>
       <span class="poll-dot" id="poll-dot" title="Sincronización activa"></span>
+      <button type="button" class="mt-edit-mode-btn" id="btn-toggle-edit-mode" hidden aria-pressed="false"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Editar encuesta</span></button>
       <button class="btn-logout" id="btn-back-trips" title="Volver a Mis viajes"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
       <button class="btn-logout" id="btn-logout" title="Cerrar sesión"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
     </div>
   </header>
+
+  <nav class="mt-top-tabs" id="trip-top-tabs" aria-label="Vistas principales del viaje">
+    <button type="button" class="mt-top-tab active" data-mode="survey"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> <span>Cuestionario</span> <span class="tab-badge" id="badge-draft-top" style="display:none">●</span></button>
+    <button type="button" class="mt-top-tab" data-mode="consensus"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i> <span>Resultados</span> <span class="tab-count" id="count-resp-top">0</span></button>
+    <button type="button" class="mt-top-tab" data-mode="debate"><i class="fa-solid fa-comments" aria-hidden="true"></i> <span>Debate</span> <span class="tab-count" id="count-debate-top">0</span></button>
+    <button type="button" class="mt-top-tab" data-mode="participants"><i class="fa-solid fa-users" aria-hidden="true"></i> <span>Participantes</span></button>
+  </nav>
 
   <!-- NAVEGACIÓN LATERAL DESPLEGABLE (hamburguesa) -->
   <div class="side-nav" id="side-nav">
@@ -390,7 +445,7 @@
       <div class="side-menu-sep"></div>
       <label class="sec-groupinfo-row" for="sec-groupinfo-mode">
         <span><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> Info del grupo</span>
-        <select id="sec-groupinfo-mode">
+        <select id="sec-groupinfo-mode" class="sec-groupinfo-select">
           <option value="visible">Siempre visible</option>
           <option value="plegado">Plegada</option>
           <option value="esperar">Oculta hasta responder</option>
@@ -440,6 +495,15 @@
         </div>
         <div class="account-status" id="account-status"></div>
         <button class="btn-generate" id="btn-account-save" type="button">Guardar cambios →</button>
+        <details class="mt-account-security">
+          <summary><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Seguridad y recuperación de acceso</summary>
+          <div class="mt-account-security-body">
+            <p class="trips-note" style="text-align:left;margin:0">Genera un código de respaldo para entrar en este viaje desde otro dispositivo o cierra tus otras sesiones activas.</p>
+            <button type="button" class="btn-propose" id="account-recovery-btn">Generar código de recuperación</button>
+            <input id="account-recovery-output" readonly autocomplete="off" placeholder="Se mostrará aquí tras generarlo">
+            <button type="button" class="btn-link-like" id="account-revoke-sessions-btn">Cerrar todas mis sesiones de este viaje</button>
+          </div>
+        </details>
         <button class="btn-logout-inline" id="btn-account-logout" type="button">Cerrar sesión</button>
       </div>
     </div>
@@ -457,34 +521,55 @@
     <div class="sec-rail-backdrop" id="sec-rail-backdrop" hidden></div>
     <!-- COLUMNA PRINCIPAL: una sola sección visible cada vez (máx. 720 px) -->
     <main class="sec-main">
-      <!-- Probabilidad personal: antes de mostrar participantes, preguntas y votos ajenos. -->
-      <section class="card survey-intro-card" id="asistencia-propia-card" hidden>
-        <div class="card-title"><span class="num"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span> ¿Qué probabilidad tienes de venir?</div>
-        
-        <div class="aus-prob" style="margin-top:8px">
-          <div id="aus-prob-choices" class="mt-word-choices" role="radiogroup" aria-label="Probabilidad de asistencia"></div>
-          <input type="hidden" id="aus-prob-slider" value="75">
+      <div class="mt-edit-banner" id="edit-mode-banner">
+        <div class="mt-edit-banner-info"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i> Modo edición activo</div>
+        <div class="mt-edit-banner-actions">
+          <button type="button" class="btn-pc" id="edit-quick-add-q">+ Pregunta</button>
+          <button type="button" class="btn-pc" id="edit-quick-add-sec">+ Sección</button>
+          <button type="button" class="btn-pc" id="edit-quick-order">Reordenar</button>
+          <button type="button" class="btn-pc" id="edit-quick-access">Invitar / Ajustes</button>
+          <button type="button" class="btn-propose" id="edit-quick-done" style="padding:6px 12px;font-size:0.78rem">Listo</button>
         </div>
-      </section>
+      </div>
 
-      <section class="card survey-intro-card" id="quorum-card">
-        <div class="card-title"><span class="num"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span> ¿Cuántas personas deberían asistir como mínimo?</div>
-        <div class="mt-quorum-picker">
-          <div class="mt-quorum-top">
-            <div class="mt-quorum-value"><output id="quorum-value" for="quorum-personal">—</output><span id="quorum-unit">personas</span></div>
-            <div class="mt-quorum-expected"><i class="fa-solid fa-users" aria-hidden="true"></i><span id="quorum-expected">Calculando invitados…</span></div>
+      <details class="card mt-intro-accordion" id="survey-meta-accordion">
+        <summary class="mt-intro-summary">
+          <div class="mt-intro-summary-left">
+            <span class="mt-intro-summary-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Tu participación y prioridades <span class="mt-intro-badge">Opcional</span></span>
+            <span class="mt-intro-summary-sub" id="survey-meta-summary">Pulsa para ajustar tu asistencia, mínimo de grupo o qué priorizas</span>
           </div>
-          <div class="mt-quorum-range">
-            <input id="quorum-personal" type="range" min="1" max="3" step="1" value="1" aria-label="Mínimo deseado de asistentes">
-            <div class="mt-quorum-marker" id="quorum-marker" aria-hidden="true"></div>
-          </div>
-          <div class="mt-quorum-endpoints"><span>1</span><span id="quorum-max-label">2</span><button type="button" class="mt-quorum-blank" id="quorum-blank" aria-pressed="false" title="Sin preferencia"><span aria-hidden="true">∞</span> Me da igual</button></div>
+          <i class="fa-solid fa-chevron-down mt-intro-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="mt-intro-body">
+          <!-- Probabilidad personal: antes de mostrar participantes, preguntas y votos ajenos. -->
+          <section class="card survey-intro-card" id="asistencia-propia-card" hidden>
+            <div class="card-title"><span class="num"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span> ¿Qué probabilidad tienes de venir?</div>
+            <div class="aus-prob" style="margin-top:8px">
+              <div id="aus-prob-choices" class="mt-word-choices" role="radiogroup" aria-label="Probabilidad de asistencia"></div>
+              <input type="hidden" id="aus-prob-slider" value="75">
+            </div>
+          </section>
+
+          <section class="card survey-intro-card" id="quorum-card">
+            <div class="card-title"><span class="num"><i class="fa-solid fa-people-group" aria-hidden="true"></i></span> ¿Cuántas personas deberían asistir como mínimo?</div>
+            <div class="mt-quorum-picker">
+              <div class="mt-quorum-top">
+                <div class="mt-quorum-value"><output id="quorum-value" for="quorum-personal">—</output><span id="quorum-unit">personas</span></div>
+                <div class="mt-quorum-expected"><i class="fa-solid fa-users" aria-hidden="true"></i><span id="quorum-expected">Calculando invitados…</span></div>
+              </div>
+              <div class="mt-quorum-range">
+                <input id="quorum-personal" type="range" min="1" max="3" step="1" value="1" aria-label="Mínimo deseado de asistentes">
+                <div class="mt-quorum-marker" id="quorum-marker" aria-hidden="true"></div>
+              </div>
+              <div class="mt-quorum-endpoints"><span>1</span><span id="quorum-max-label">2</span><button type="button" class="mt-quorum-blank" id="quorum-blank" aria-pressed="false" title="Sin preferencia"><span aria-hidden="true">∞</span> Me da igual</button></div>
+            </div>
+          </section>
+          <section class="card survey-intro-card" id="prioridades-card">
+            <div class="card-title"><span class="num"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span> ¿Qué te importa más del viaje?</div>
+            <div id="prioridades-choices"></div>
+          </section>
         </div>
-      </section>
-      <section class="card survey-intro-card" id="prioridades-card">
-        <div class="card-title"><span class="num"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span> ¿Qué te importa más del viaje?</div>
-        <div id="prioridades-choices"></div>
-      </section>
+      </details>
       <div id="questions-container" style="display:flex;flex-direction:column;gap:24px"></div>
 
       <!-- PROPONER NUEVA SECCIÓN -->
@@ -585,7 +670,7 @@
 
       <!-- AUSENCIAS -->
       <div class="card survey-intro-card" id="ausencias-card" style="display:none">
-        <div class="card-title"><span class="num"><i class="fa-solid fa-chart-line"></i></span> Predicciones de ausencias</div>
+        <div class="card-title"><span class="num"><i class="fa-solid fa-chart-line"></i></span> Predicciones de ausencias <span class="mt-intro-badge">Opcional</span></div>
         <p class="aus-note">Los votos son públicos y alimentan la simulación Monte Carlo de resiliencia del viaje.</p>
         <div style="font-size:0.85rem;color:var(--muted);margin-bottom:10px">¿Quién crees que es más probable que se caiga del plan? <span style="font-size:0.78rem">(puedes votarte a ti mismo)</span></div>
         <div class="options-list" id="aus-respondentes-list"></div>
