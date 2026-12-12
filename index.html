@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Metatio</title>
-<meta name="metatio-version" content="17.4.0">
+<meta name="metatio-version" content="17.4.1">
 <script>if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) document.title = "Metatio · Local";</script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
@@ -12,16 +12,16 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="src/css/styles.css?v=17.4.0">
-  <link rel="stylesheet" href="src/css/access.css?v=17.4.0">
-  <link rel="stylesheet" href="src/css/identity.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/options.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/question-order.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/results-v13.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/results-v16.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/guia.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/decision-priorities.css?v=17.4.0">
-<link rel="stylesheet" href="src/css/ux-polish.css?v=17.4.0">
+  <link rel="stylesheet" href="src/css/styles.css?v=17.4.1">
+  <link rel="stylesheet" href="src/css/access.css?v=17.4.1">
+  <link rel="stylesheet" href="src/css/identity.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/options.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/question-order.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/results-v13.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/results-v16.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/guia.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/decision-priorities.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/ux-polish.css?v=17.4.1">
 </head>
 <body>
 
@@ -401,12 +401,13 @@
   <header>
     <h1 id="survey-main-title">Cuestionario de viaje</h1>
     <div class="user-tag" id="user-tag">
+      <button type="button" class="mt-back-trips-btn" id="btn-back-trips" title="Salir del viaje y volver a Mis viajes"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> <span>Mis viajes</span></button>
+      <span class="utag-sep" aria-hidden="true"></span>
       <span id="utag-nombre">-</span>
       <span class="eid" id="utag-eid" title="Código de acceso"></span>
       <span class="poll-dot" id="poll-dot" title="Sincronización activa"></span>
       <button type="button" class="mt-edit-mode-btn" id="btn-toggle-edit-mode" hidden aria-pressed="false"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> <span>Editar encuesta</span></button>
-      <button class="btn-logout" id="btn-back-trips" title="Volver a Mis viajes"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
-      <button class="btn-logout" id="btn-logout" title="Cerrar sesión"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <button class="btn-logout mt-logout-icon-btn" id="btn-logout" title="Cerrar sesión"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
     </div>
   </header>
 
