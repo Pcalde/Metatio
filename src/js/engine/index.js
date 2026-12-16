@@ -15,8 +15,14 @@
 
   // Lectura única del mundo exterior → objeto plano.
   function snapshot() {
+    const cr = typeof root.getControlRoomProjection === 'function' ? root.getControlRoomProjection() : null;
+    const baseRows = cr ? cr.respuestas : respuestas;
+    const baseReg = cr ? cr.respondentes : respondentes;
     return {
-      schema, respuestas:typeof censusAnswerRows==='function'?censusAnswerRows(respuestas):respuestas, respondentes, ausencias:typeof censusAbsences==='function'?censusAbsences():ausencias,
+      schema,
+      respuestas: typeof censusAnswerRows === 'function' ? censusAnswerRows(baseRows) : baseRows,
+      respondentes: baseReg,
+      ausencias: typeof censusAbsences === 'function' ? censusAbsences() : ausencias,
       decisiones:typeof decisionesActuales==='function'?decisionesActuales():{},
       attendanceEnabled: typeof asistenciaActiva==='undefined' || asistenciaActiva,
       lastHorariosRange: (typeof lastHorariosRange !== 'undefined') ? lastHorariosRange : null,
@@ -33,10 +39,13 @@
 
     run() {
       return withCtx(() => {
+        const cr = typeof root.getControlRoomProjection === 'function' ? root.getControlRoomProjection() : null;
+        const baseRows = cr ? cr.respuestas : respuestas;
+        const baseReg = cr ? cr.respondentes : respondentes;
         const model = Core.buildModelData();
         const { soluciones, diagnosticos, estado, motivo, ranking } = Core.ejecutarMotorFactibilidad(model);
         const topo = Core.computeTopologyAndSensitivity(model, soluciones);
-        return { model, soluciones, diagnosticos, topo, estado, motivo, ranking, estudios: root.DecisionModel.studies(schema,respuestas,respondentes), probabilidades: model.probGlobal || {} };
+        return { model, soluciones, diagnosticos, topo, estado, motivo, ranking, estudios: root.DecisionModel.studies(schema,baseRows,baseReg), probabilidades: model.probGlobal || {} };
       });
     },
 
@@ -82,6 +91,14 @@
   root.ejecutarMotorFactibilidad   = m => withCtx(() => Core.ejecutarMotorFactibilidad(m));
   root.computeTopologyAndSensitivity = (m, s) => Core.computeTopologyAndSensitivity(m, s);
   root.evaluarCatalogoProbabilidad = (q, v, incluirDeriva = false) => withCtx(() => Core.evaluarCatalogoProbabilidad(q, v, incluirDeriva));
-  root.getEffectiveProb = n => typeof asistenciaActiva!=='undefined'&&!asistenciaActiva ? 1 : Prob.efectiva(n, respondentes, typeof censusAbsences==='function'?censusAbsences():ausencias);
-  root.userWeight       = n => typeof asistenciaActiva!=='undefined'&&!asistenciaActiva ? 1 : Prob.peso(n, respondentes, typeof censusAbsences==='function'?censusAbsences():ausencias, weightByProb);
+  root.getEffectiveProb = n => {
+    if (typeof asistenciaActiva !== 'undefined' && !asistenciaActiva) return 1;
+    const cr = typeof root.getControlRoomProjection === 'function' ? root.getControlRoomProjection() : null;
+    return Prob.efectiva(n, cr ? cr.respondentes : respondentes, typeof censusAbsences === 'function' ? censusAbsences() : ausencias);
+  };
+  root.userWeight = n => {
+    if (typeof asistenciaActiva !== 'undefined' && !asistenciaActiva) return 1;
+    const cr = typeof root.getControlRoomProjection === 'function' ? root.getControlRoomProjection() : null;
+    return Prob.peso(n, cr ? cr.respondentes : respondentes, typeof censusAbsences === 'function' ? censusAbsences() : ausencias, weightByProb);
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
