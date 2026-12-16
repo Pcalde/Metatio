@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Metatio</title>
-<meta name="metatio-version" content="17.4.1">
+<meta name="metatio-version" content="17.7.0">
 <script>if (location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) document.title = "Metatio · Local";</script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="src/css/results-v16.css?v=17.4.1">
 <link rel="stylesheet" href="src/css/guia.css?v=17.4.1">
 <link rel="stylesheet" href="src/css/decision-priorities.css?v=17.4.1">
-<link rel="stylesheet" href="src/css/ux-polish.css?v=17.4.1">
+<link rel="stylesheet" href="src/css/ux-polish.css?v=17.7.0">
 </head>
 <body>
 
@@ -414,9 +414,12 @@
   <nav class="mt-top-tabs" id="trip-top-tabs" aria-label="Vistas principales del viaje">
     <button type="button" class="mt-top-tab active" data-mode="survey"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> <span>Cuestionario</span> <span class="tab-badge" id="badge-draft-top" style="display:none">●</span></button>
     <button type="button" class="mt-top-tab" data-mode="consensus"><i class="fa-solid fa-square-poll-vertical" aria-hidden="true"></i> <span>Resultados</span> <span class="tab-count" id="count-resp-top">0</span></button>
+    <button type="button" class="mt-top-tab" data-mode="decisions"><i class="fa-solid fa-list-check" aria-hidden="true"></i> <span>Decisiones</span> <span class="tab-count" id="count-decisions-top">0</span></button>
+    <button type="button" class="mt-top-tab mt-top-tab-control" id="tab-control-top" data-mode="control" hidden><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> <span>Control</span> <span class="tab-count" id="count-control-alerts" hidden>0</span></button>
     <button type="button" class="mt-top-tab" data-mode="debate"><i class="fa-solid fa-comments" aria-hidden="true"></i> <span>Debate</span> <span class="tab-count" id="count-debate-top">0</span></button>
     <button type="button" class="mt-top-tab" data-mode="participants"><i class="fa-solid fa-users" aria-hidden="true"></i> <span>Participantes</span></button>
   </nav>
+  <div class="mt-decision-strip" id="trip-decision-strip" hidden role="region" aria-label="Decisiones acordadas del viaje"></div>
 
   <!-- NAVEGACIÓN LATERAL DESPLEGABLE (hamburguesa) -->
   <div class="side-nav" id="side-nav">
@@ -440,7 +443,8 @@
         <span><i class="fa-solid fa-comments" aria-hidden="true"></i> Debate</span>
         <span class="tab-count" id="count-debate">0</span>
       </button>
-      <button type="button" class="mode-tab" data-mode="decisions"><span><i class="fa-solid fa-list-check" aria-hidden="true"></i> Decisiones del viaje</span></button>
+      <button type="button" class="mode-tab" data-mode="decisions"><span><i class="fa-solid fa-list-check" aria-hidden="true"></i> Decisiones del viaje</span><span class="tab-count" id="count-decisions">0</span></button>
+      <button type="button" class="mode-tab" id="tab-control-side" data-mode="control" hidden><span><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Sala de control</span><span class="tab-count" id="count-control-alerts-side" hidden>0</span></button>
       <button type="button" class="mode-tab" data-mode="participants"><span><i class="fa-solid fa-users" aria-hidden="true"></i> Participantes</span></button>
       <!-- Ajuste global de la información del grupo (secciones.js) -->
       <div class="side-menu-sep"></div>
@@ -759,6 +763,20 @@
   <div class="wide-wrap" id="view-debate" style="display:none">
     <div id="debate-container"></div>
   </div>
+  <!-- -- VISTA 5: SALA DE CONTROL DEL ORGANIZADOR (privada) --------------- -->
+  <div class="wide-wrap" id="view-control" style="display:none">
+    <div id="control-room-container"></div>
+  </div>
+
+  <div class="map-modal-backdrop" id="cr-modal-backdrop" hidden style="display:none !important">
+    <div class="map-modal mt-cr-modal" role="dialog" aria-modal="true" aria-label="Editor de Sala de control">
+      <div class="map-modal-head">
+        <strong id="cr-modal-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Editar</strong>
+        <button type="button" class="map-modal-close" id="cr-modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="map-modal-body" id="cr-modal-body"></div>
+    </div>
+  </div>
 
 </div><!-- /survey-screen -->
 
@@ -768,15 +786,16 @@
 <script src="src/js/shared/esquema.js?v=17.3.3"></script>
 <script src="src/js/engine/routeStudy.js?v=17.3.3"></script>
 <script src="src/js/engine/decisionModel.js?v=17.3.3"></script>
+<script src="src/js/engine/controlRoomModel.js?v=17.7.0"></script>
 <script src="src/js/crypto.js?v=17.3.3"></script>
-<script src="src/js/api.js?v=17.3.3"></script>
-<script src="src/js/state.js?v=17.3.3"></script>
+<script src="src/js/api.js?v=17.7.0"></script>
+<script src="src/js/state.js?v=17.7.0"></script>
 <script src="src/js/censo.js?v=17.3.3"></script>
 <script src="src/js/participants.js?v=17.3.3"></script>
 <script src="src/js/sesion.js?v=17.3.3"></script>
 <script src="src/js/perfil.js?v=17.3.3"></script>
 <script src="src/js/profileBackup.js?v=17.3.3"></script>
-<script src="src/js/access.js?v=17.3.3"></script>
+<script src="src/js/access.js?v=17.7.0"></script>
 <script src="src/js/globalProfile.js?v=17.3.3"></script>
 <script src="src/js/dashboard.js?v=17.3.3"></script>
 <script src="src/js/geoProvider.js?v=17.3.3"></script>
@@ -788,25 +807,26 @@
 <script src="src/js/proscontras.js?v=17.3.3"></script>
 <script src="src/js/ausencias.js?v=17.3.3"></script>
 <script src="src/js/forms.js?v=17.3.3"></script>
-<script src="src/js/answers.js?v=17.3.3"></script>
+<script src="src/js/answers.js?v=17.7.0"></script>
 <script src="src/js/engine/probabilidades.js?v=17.3.3"></script>
 <script src="src/js/engine/prioridades.js?v=17.3.3"></script>
 <script src="src/js/prioridades-ui.js?v=17.3.3"></script>
-<script src="src/js/decisiones.js?v=17.3.3"></script>
+<script src="src/js/decisiones.js?v=17.5.0"></script>
+<script src="src/js/controlRoom.js?v=17.7.0"></script>
 <script src="src/js/engine/optimizador.js?v=17.3.3"></script>
-<script src="src/js/engine/index.js?v=17.3.3"></script>
+<script src="src/js/engine/index.js?v=17.7.0"></script>
 <script src="src/js/ui/transportView.js?v=17.3.3"></script>
-<script src="src/js/ui/consensusView.js?v=17.3.3"></script>
-<script src="src/js/ui/resultsWorkspace.js?v=17.3.3"></script>
+<script src="src/js/ui/consensusView.js?v=17.5.0"></script>
+<script src="src/js/ui/resultsWorkspace.js?v=17.7.0"></script>
 <script src="src/js/ui/reportajePDF.js?v=17.3.3"></script>
-<script src="src/js/secciones.js?v=17.3.3"></script>
+<script src="src/js/secciones.js?v=17.5.0"></script>
 <script src="src/js/arbol.js?v=17.3.3"></script>
 <script src="src/js/mapa.js?v=17.3.3"></script>
 <script src="src/js/cuenta.js?v=17.3.3"></script>
-<script src="src/js/debate.js?v=17.3.3"></script>
-<script src="src/js/polling.js?v=17.3.3"></script>
+<script src="src/js/debate.js?v=17.5.0"></script>
+<script src="src/js/polling.js?v=17.7.0"></script>
 <script src="src/js/auth.js?v=17.3.3"></script>
-<script src="src/js/main.js?v=17.3.3"></script>
+<script src="src/js/main.js?v=17.7.0"></script>
 <script src="src/js/guia-contenido.js?v=17.3.3"></script>
 <script src="src/js/guia-demo.js?v=17.3.3"></script>
 <script src="src/js/guia.js?v=17.3.3"></script>
