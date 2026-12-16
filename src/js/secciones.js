@@ -694,6 +694,7 @@ function refreshSecciones() {
   applySectionPaging();
   decorateSectionStats();
   if (typeof renderSecManageList === 'function') renderSecManageList();
+  if (typeof syncSurveyDecisionBanners === 'function') syncSurveyDecisionBanners();
 }
 
 // Cambios de esquema desde el servidor que afectan a las condiciones:

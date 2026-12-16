@@ -53,6 +53,7 @@ async function pollOnce() {
     pollFails = 0;
     if(typeof refreshDecisiones==='function')void refreshDecisiones();
   if(typeof refreshCensus==='function')void refreshCensus();
+  if(typeof refreshControlRoom==='function')void refreshControlRoom();
     const raw = JSON.stringify(data);
     if (raw !== lastRaw) {
       lastRaw = raw;

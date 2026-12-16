@@ -30,6 +30,7 @@ function setDraftDirty(isDirty) {
 }
 
 function triggerSave() {
+  if (window._crSuppressDraftSave || (typeof activeMode !== 'undefined' && activeMode === 'control') || document.activeElement?.closest?.('#view-control, #cr-modal-backdrop')) return;
   setDraftDirty(true);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveDraft, SAVE_DEBOUNCE);

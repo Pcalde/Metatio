@@ -105,6 +105,7 @@ function applyData(data) {
 
   if(typeof refreshDecisiones==='function')void refreshDecisiones();
   if(typeof refreshCensus==='function')void refreshCensus();
+  if(typeof refreshControlRoom==='function')void refreshControlRoom();
   if (typeof renderParticipants === 'function') renderParticipants();
   if (typeof renderCensus === 'function') renderCensus();
   if (typeof refreshQuorumControl === 'function') refreshQuorumControl();

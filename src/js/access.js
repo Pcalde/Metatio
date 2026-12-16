@@ -125,6 +125,9 @@ function renderAccessControls() {
   setSurveyEditMode(organizer && surveyEditMode);
   host.hidden = !organizer;
   $('organizer-controls').hidden = !organizer;
+  const ctrlTop = $('tab-control-top'); if (ctrlTop) ctrlTop.hidden = !organizer;
+  const ctrlSide = $('tab-control-side'); if (ctrlSide) ctrlSide.hidden = !organizer;
+  if (!organizer && typeof activeMode !== 'undefined' && activeMode === 'control' && typeof switchMode === 'function') switchMode('survey');
   const select=$('access-next-organizer');
   if(organizer && select?.tagName==='SELECT') {
     const previous=select.value; select.replaceChildren(new Option('Selecciona un participante',''));

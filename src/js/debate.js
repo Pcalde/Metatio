@@ -58,6 +58,27 @@ function renderDebate() {
 
   container.innerHTML = '';
 
+  if (typeof decisionProgress === 'function') {
+    const prog = decisionProgress();
+    const decided = prog.items.filter(it => !!it.record);
+    if (decided.length) {
+      const bar = div('card mt-debate-decisions-bar');
+      const pills = decided.map(it => {
+        const val = typeof formatDecisionValue === 'function' ? formatDecisionValue(it.q, it.record.value) : decisionText(it.record.value);
+        const role = typeof decisionShortRoleLabel === 'function' ? decisionShortRoleLabel(it.q, it.record.label) : it.q.label;
+        return `<span class="mt-decision-pill"><i class="fa-solid ${typeof decisionRoleIcon === 'function' ? decisionRoleIcon(it.q) : 'fa-circle-check'}" aria-hidden="true"></i> <b>${esc(role)}:</b> <span>${esc(val)}</span></span>`;
+      }).join('');
+      bar.innerHTML = `
+        <div class="mt-debate-decisions-head">
+          <strong><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Acuerdos ya fijados (${prog.decided}/${prog.total})</strong>
+          <button type="button" class="btn-pc btn-goto-decisions">Gestionar decisiones →</button>
+        </div>
+        <div class="mt-decision-strip-pills">${pills}</div>
+      `;
+      container.appendChild(bar);
+    }
+  }
+
   const propuestas = debate.filter(d => d.tipo === 'propuesta');
   const directos   = debate.filter(d => d.tipo === 'directo');
   const hilos      = debate.filter(d => d.tipo === 'comentario');
@@ -179,6 +200,7 @@ function renderPropuestaItem(p) {
           <button type="button" class="btn-pc btn-resolve-debate" data-id="${p.id}" data-res="${p.resuelto ? '0' : '1'}" title="Marcar como acordada/pendiente">
             ${p.resuelto ? 'Reabrir' : '✓ Cerrar acuerdo'}
           </button>
+          ${p.resuelto && typeof decisionOrganizer === 'function' && decisionOrganizer() ? `<button type="button" class="btn-pc btn-goto-decisions" title="Fijar oficialmente este acuerdo en Decisiones del viaje">Fijar en Decisiones →</button>` : ''}
         </div>
       </div>
     </div>
@@ -391,6 +413,12 @@ function bindDebateEvents(container) {
       } catch (e) {
         showStatus('Error al actualizar estado: ' + e.message, 'err');
       }
+    });
+  });
+
+  container.querySelectorAll('.btn-goto-decisions').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (typeof switchMode === 'function') switchMode('decisions');
     });
   });
 }

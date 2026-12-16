@@ -1,6 +1,9 @@
 // ── NAVEGACIÓN LATERAL DESPLEGABLE, MODAL DE MAPA Y ARRANQUE (js/main.js) ───
 
 function switchMode(mode) {
+  if (mode === 'control' && !(typeof decisionOrganizer === 'function' && decisionOrganizer())) {
+    mode = 'survey';
+  }
   activeMode = mode;
 
   // Las pestañas viven dentro del menú lateral (#side-menu). El selector
@@ -19,6 +22,7 @@ function switchMode(mode) {
   const vReformulario = $('view-reformulario');
   const vDecisions = $('view-decisions');
   const vPeople = $('view-participants');
+  const vControl = $('view-control');
 
   // Nota: debe ser 'grid' (no 'flex'); el valor inline anterior rompía la
   // cuadrícula de .form-wrap (raíl + columna principal) definida en styles.css.
@@ -28,6 +32,7 @@ function switchMode(mode) {
   if (vReformulario) vReformulario.style.display = mode === 'reformulario' ? 'block' : 'none';
   if (vDecisions) vDecisions.style.display = mode === 'decisions' ? 'block' : 'none';
   if (vPeople) vPeople.style.display = mode === 'participants' ? 'block' : 'none';
+  if (vControl) vControl.style.display = mode === 'control' ? 'block' : 'none';
 
   // Barra inferior fija: solo acompañar al usuario en la vista del cuestionario.
   // La lógica vive en secciones.js (updateFloatingBars); el fallback cubre el
@@ -46,7 +51,9 @@ function switchMode(mode) {
   if (mode === 'reformulario') renderReformularioInteractivo();
   if (mode === 'decisions') { renderDecisiones(); void refreshDecisiones(true); }
   if (mode === 'participants') { renderParticipants(); renderCensus(); void refreshCensus(true); }
+  if (mode === 'control' && typeof renderControlRoom === 'function') { renderControlRoom(); void refreshControlRoom(true); }
   if (mode === 'debate'    && typeof renderDebate === 'function')       renderDebate();
+  if (typeof renderDecisionStrip === 'function') renderDecisionStrip();
 
   closeSideNav();
   if (pollActive) schedulePoll(currentPollBaseInterval());
@@ -92,7 +99,7 @@ function closeMapModal() {
 // Asegura que ningún modal quede abierto de arranque (si algo rompiera JS y
 // no se ejecutara el cierre, la página quedaría tapada e inaccesible).
 function ensureModalsClosed() {
-  ['map-modal-backdrop', 'account-modal-backdrop'].forEach(id => {
+  ['map-modal-backdrop', 'account-modal-backdrop', 'cr-modal-backdrop'].forEach(id => {
     const bd = $(id);
     if (bd && bd.hidden) bd.style.setProperty('display', 'none', 'important');
   });

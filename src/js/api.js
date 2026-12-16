@@ -5,6 +5,12 @@ const ident = b => ({ p_eid: b.eid, p_nombre: b.nombre, p_pin: b.pinHash });
 const RPC = {
   get_census:{fn:"get_trip_census",args:b=>ident(b)},
   edit_census:{fn:"edit_trip_census",args:b=>({...ident(b),p_action:b.operation,p_data:b.data,p_revision:b.revision})},
+  get_control_room:{fn:"get_control_room",args:b=>ident(b)},
+  cr_upsert_profile:{fn:"cr_upsert_profile",args:b=>({...ident(b),p_traveler_key:b.travelerKey,p_data:b.data})},
+  cr_upsert_delegated:{fn:"cr_upsert_delegated",args:b=>({...ident(b),p_traveler_key:b.travelerKey,p_qid:b.qid,p_data:b.data})},
+  cr_upsert_vehicle:{fn:"cr_upsert_vehicle",args:b=>({...ident(b),p_id:b.id||null,p_data:b.data})},
+  cr_upsert_ledger:{fn:"cr_upsert_ledger",args:b=>({...ident(b),p_id:b.id||null,p_data:b.data})},
+  cr_migrate_traveler_key:{fn:"cr_migrate_traveler_key",args:b=>({...ident(b),p_from_key:b.fromKey,p_to_key:b.toKey})},
   get_decisions: {fn:'get_trip_decisions',args:b=>ident(b)},
   set_decision: {fn:'set_trip_decision',args:b=>({...ident(b),p_qid:b.qid,p_value:b.value})},
   rename_trip: { fn: 'rename_trip', args: b => ({ ...ident(b), p_titulo: b.titulo }) },
